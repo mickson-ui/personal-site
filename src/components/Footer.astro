@@ -1,0 +1,14 @@
+---
+import { site } from '../lib/site';
+---
+
+<footer class="site-footer">
+  <div class="shell flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <p>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <span aria-hidden="true"> · </span>
+      <a href={site.githubUrl}>{site.githubLabel}</a>
+    </p>
+    <p>{site.copyright}</p>
+  </div>
+</footer>
