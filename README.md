@@ -2,7 +2,7 @@
 
 Portfolio site for Mickson Bonsu Bossman, a UX/UI designer and frontend developer. The visual source of truth is the approved v4 design: paper background, Newsreader headings, IBM Plex Sans text, and a short list of colours.
 
-Stage 1 is the foundation: the shell, the home page, a 404 page, and the content model. Stage 2 adds the work index and a case study for each project. Later stages add the rest of the pages. See [Roadmap](#roadmap).
+Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 is the analysis desk. Later stages add the rest of the pages. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -15,7 +15,7 @@ Stage 1 is the foundation: the shell, the home page, a 404 page, and the content
 
 ## Folder structure
 
-- `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), and the 404 page.
+- `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), Analysis (`/analysis`), and the 404 page.
 - `src/layouts/Base.astro` — skip link, header, footer, and the document head.
 - `src/components/` — header, footer, project row, monograms, and the example shot map.
 - `src/content/projects/` — one Markdown file per project.
@@ -101,16 +101,20 @@ Create `src/content/analysis/your-slug.md`:
 ```md
 ---
 title: The chart’s name
+kicker: 05 · Example data · A short label
 question: The question the chart is there to answer.
 summary: Where the numbers came from, in one or two sentences.
 dataLabel: example
+charts: []
 order: 5
 ---
 
 What a reader should know. If it is not a published dataset, say so.
 ```
 
-`dataLabel` is `example` or `sample`. Stage 3 builds the page and the charts. Anything that is not from a named, published source stays labelled example or sample data.
+`dataLabel` is `example` or `sample`. `charts` is a list of ids the page can draw (`shot-map`, `pass-network`, `xg-timeline`, `possession`, `daily-sales`, `category-sales`, `library-tiles`). The numbers live in `src/data/sample-charts.ts` and are sample values for the layout. The page is one desk: each note is a section, because the design is one page rather than a separate article per chart.
+
+Anything that is not from a named, published source stays labelled example data or sample data. Do not add a finding that treats those numbers as a real result.
 
 ## Contact details
 
@@ -130,4 +134,4 @@ Not deployed from this stage. When you are ready: import the repository in Verce
 - Stage 5: Contact form (Web3Forms/Formspree via env var, mailto fallback, honeypot)
 - Stage 6: SEO (Open Graph, sitemap, JSON-LD), Lighthouse 95+ and accessibility polish
 
-Work is live. Analysis, About, CV, and Contact still use the 404 page until their stages land. PLCDP is not listed: there are no screens yet.
+Work and Analysis are live. About, CV, and Contact still use the 404 page until their stages land. PLCDP is not listed: there are no screens yet.

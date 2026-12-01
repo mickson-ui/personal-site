@@ -1,0 +1,27 @@
+---
+import type { ChartId } from '../../lib/charts';
+import { wideChartIds } from '../../lib/charts';
+import LibraryTiles from './LibraryTiles.astro';
+import PassNetwork from './PassNetwork.astro';
+import PossessionChart from './PossessionChart.astro';
+import SalesCharts from './SalesCharts.astro';
+import ShotMapChart from './ShotMapChart.astro';
+import XgTimeline from './XgTimeline.astro';
+
+interface Props {
+  id: ChartId;
+  uid: string;
+}
+
+const { id, uid } = Astro.props;
+---
+
+<div class:list={['chart-slot', { 'chart-span': wideChartIds.has(id) }]}>
+  {id === 'shot-map' && <ShotMapChart uid={uid} />}
+  {id === 'pass-network' && <PassNetwork uid={uid} />}
+  {id === 'xg-timeline' && <XgTimeline uid={uid} />}
+  {id === 'possession' && <PossessionChart uid={uid} />}
+  {id === 'daily-sales' && <SalesCharts kind="daily-sales" uid={uid} />}
+  {id === 'category-sales' && <SalesCharts kind="category-sales" uid={uid} />}
+  {id === 'library-tiles' && <LibraryTiles uid={uid} />}
+</div>

@@ -1,0 +1,139 @@
+---
+import { shotMap } from '../../data/sample-charts';
+import { scale, shotRadius } from '../../lib/charts';
+
+interface Props {
+  uid: string;
+  showTable?: boolean;
+}
+
+const { uid, showTable = true } = Astro.props;
+const pitch = { x: 16, y: 16, w: 288, h: 168 };
+
+function px(value: number): number {
+  return scale(value, [0, 100], [pitch.x, pitch.x + pitch.w]);
+}
+
+function py(value: number): number {
+  return scale(value, [0, 100], [pitch.y, pitch.y + pitch.h]);
+}
+
+function outcomeName(outcome: string): string {
+  if (outcome === 'goal') return 'Goal';
+  if (outcome === 'saved') return 'Saved / blocked';
+  return 'Off target';
+}
+---
+
+<figure class="chart-figure">
+  <div class="chart-card">
+    <div class="mb-2 flex items-baseline justify-between gap-3">
+      <p class="font-serif text-lg text-ink">{shotMap.title}</p>
+      <p class="eyebrow">Example data</p>
+    </div>
+    <svg
+      class="chart-svg"
+      viewBox="0 0 320 200"
+      role="img"
+      aria-labelledby={`${uid}-title ${uid}-desc`}
+    >
+      <title id={`${uid}-title`}>Example shot map</title>
+      <desc id={`${uid}-desc`}>
+        Sample shot locations on a pitch. Circle means goal, square means saved or blocked, diamond
+        means off target. Size stands in for chance quality. Not a published match report.
+      </desc>
+      <rect
+        x={pitch.x}
+        y={pitch.y}
+        width={pitch.w}
+        height={pitch.h}
+        fill="#E7E3D8"
+        stroke="#8A8478"
+      />
+      <line
+        x1={pitch.x + pitch.w / 2}
+        y1={pitch.y}
+        x2={pitch.x + pitch.w / 2}
+        y2={pitch.y + pitch.h}
+        stroke="#8A8478"
+      />
+      <circle
+        cx={pitch.x + pitch.w / 2}
+        cy={pitch.y + pitch.h / 2}
+        r="22"
+        fill="none"
+        stroke="#8A8478"
+      ></circle>
+      <rect x={pitch.x} y={pitch.y + 40} width="36" height="88" fill="none" stroke="#8A8478"></rect>
+      <rect
+        x={pitch.x + pitch.w - 36}
+        y={pitch.y + 40}
+        width="36"
+        height="88"
+        fill="none"
+        stroke="#8A8478"
+      ></rect>
+      {shotMap.events.map((event) => {
+        const cx = px(event.x);
+        const cy = py(event.y);
+        const r = shotRadius(event.xg);
+        if (event.outcome === 'goal') {
+          return <circle cx={cx} cy={cy} r={r} fill="#9A3B24" stroke="#1A1915" stroke-width="1" />;
+        }
+        if (event.outcome === 'saved') {
+          return <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill="#1A1915" />;
+        }
+        const d = r * 1.3;
+        return (
+          <polygon
+            points={`${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`}
+            fill="#6E6A63"
+            stroke="#1A1915"
+            stroke-width="0.6"
+          />
+        );
+      })}
+    </svg>
+    <ul class="legend">
+      <li>
+        <span class="swatch swatch-goal" aria-hidden="true"></span> Goal
+      </li>
+      <li>
+        <span class="swatch swatch-saved" aria-hidden="true"></span> Saved / blocked
+      </li>
+      <li>
+        <span class="swatch swatch-off" aria-hidden="true"></span> Off target
+      </li>
+      <li>Size = chance quality (xG-style)</li>
+    </ul>
+  </div>
+  <figcaption class="chart-caption">{shotMap.caption}</figcaption>
+  {showTable && (
+    <details class="data-table">
+      <summary>Data table for the shot map</summary>
+      <table class="chart-table">
+        <caption class="sr-only">Sample shots. Not a published match.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Outcome</th>
+            <th scope="col">Chance quality</th>
+            <th scope="col">Across the pitch</th>
+            <th scope="col">Up the pitch</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shotMap.events.map((event, index) => (
+            <tr>
+              <th scope="row">
+                {outcomeName(event.outcome)} {index + 1}
+              </th>
+              <td>{event.xg.toFixed(2)}</td>
+              <td>{event.x}%</td>
+              <td>{event.y}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  )}
+</figure>

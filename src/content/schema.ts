@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { chartIds } from '../lib/charts';
 
 /** Disciplines drive the Work filter chips. Leave the list empty when the CV does not say. */
 export const disciplines = ['design', 'build', 'analysis'] as const;
@@ -66,9 +67,12 @@ export const projectSchema = z
 
 export const analysisSchema = z.object({
   title: z.string().min(1),
+  kicker: z.string().min(1),
   question: z.string().min(1),
   summary: z.string().min(1),
+  method: z.string().min(1).optional(),
   dataLabel: z.enum(['example', 'sample']),
+  charts: z.array(z.enum(chartIds)).default([]),
   order: z.number().int().nonnegative(),
 });
 

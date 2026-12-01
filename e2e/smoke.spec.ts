@@ -43,7 +43,7 @@ test('home renders, the skip link works, and axe is clean', async ({ page }) => 
 
 test('primary nav routes that are not built yet use the 404 page', async ({ page }) => {
   const errors = trackErrors(page);
-  for (const label of ['Analysis', 'About', 'CV', 'Contact']) {
+  for (const label of ['About', 'CV', 'Contact']) {
     await page.goto('/');
     await page
       .getByRole('navigation', { name: 'Primary' })

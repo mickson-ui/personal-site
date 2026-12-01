@@ -1,0 +1,123 @@
+---
+import { possession } from '../../data/sample-charts';
+import { barLength, sum } from '../../lib/charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const sideTotal = sum(possession.sides.map((side) => side.value));
+const zoneTotal = sum(possession.zones.map((zone) => zone.value));
+const width = 280;
+---
+
+<figure class="chart-figure">
+  <div class="chart-card">
+    <div class="mb-2 flex items-baseline justify-between gap-3">
+      <p class="font-serif text-lg text-ink">{possession.title}</p>
+      <p class="eyebrow">Example data</p>
+    </div>
+    <svg
+      class="chart-svg"
+      viewBox="0 0 320 132"
+      role="img"
+      aria-labelledby={`${uid}-title ${uid}-desc`}
+    >
+      <title id={`${uid}-title`}>Example possession split</title>
+      <desc id={`${uid}-desc`}>
+        Sample home and away shares, then a sample split of the pitch into defensive, middle, and
+        attacking thirds. Not a published match report.
+      </desc>
+      <text x="20" y="22" fill="#1A1915" font-size="12" font-family="IBM Plex Sans, sans-serif">
+        Home {possession.sides[0].value}%
+      </text>
+      <text
+        x="300"
+        y="22"
+        text-anchor="end"
+        fill="#1A1915"
+        font-size="12"
+        font-family="IBM Plex Sans, sans-serif"
+      >
+        Away {possession.sides[1].value}%
+      </text>
+      <rect
+        x="20"
+        y="32"
+        width={barLength(possession.sides[0].value, sideTotal, width)}
+        height="18"
+        fill="#9A3B24"
+      ></rect>
+      <rect
+        x={20 + barLength(possession.sides[0].value, sideTotal, width)}
+        y="32"
+        width={barLength(possession.sides[1].value, sideTotal, width)}
+        height="18"
+        fill="#1A1915"
+      ></rect>
+      {possession.zones.map((zone, index) => {
+        const x =
+          20 +
+          possession.zones
+            .slice(0, index)
+            .reduce((total, item) => total + barLength(item.value, zoneTotal, width), 0);
+        return (
+          <g>
+            <text
+              x={x}
+              y="78"
+              fill="#1A1915"
+              font-size="12"
+              font-family="IBM Plex Sans, sans-serif"
+            >
+              {zone.label} {zone.value}%
+            </text>
+          </g>
+        );
+      })}
+      {possession.zones.map((zone, index) => {
+        const x =
+          20 +
+          possession.zones
+            .slice(0, index)
+            .reduce((total, item) => total + barLength(item.value, zoneTotal, width), 0);
+        const fill = index === 0 ? '#6E6A63' : index === 1 ? '#1A1915' : '#9A3B24';
+        return (
+          <rect
+            x={x}
+            y="88"
+            width={barLength(zone.value, zoneTotal, width)}
+            height="18"
+            fill={fill}
+          ></rect>
+        );
+      })}
+    </svg>
+    <p class="legend">
+      Home is the rust share. Away is the ink share. The lower bar is def, mid, then att, with the
+      percent written above each part.
+    </p>
+  </div>
+  <figcaption class="chart-caption">{possession.caption}</figcaption>
+  <details class="data-table">
+    <summary>Data table for possession</summary>
+    <table class="chart-table">
+      <caption class="sr-only">Sample possession splits. Not a published match.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Split</th>
+          <th scope="col">Percent</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...possession.sides, ...possession.zones].map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>{row.value}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>

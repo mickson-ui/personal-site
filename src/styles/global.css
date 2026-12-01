@@ -743,3 +743,164 @@
 .case-pager a:hover .pager-title {
   color: var(--rust);
 }
+
+.analysis-section {
+  margin-top: 3.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.analysis-facts {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+  margin-top: 1.25rem;
+}
+
+.analysis-facts dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.analysis-facts dd {
+  margin: 0.3rem 0 0;
+  line-height: 1.55;
+}
+
+.chart-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-figure {
+  margin: 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: none;
+}
+
+.swatch-goal {
+  border-radius: 999px;
+  background: #9a3b24;
+  box-shadow: inset 0 0 0 1px #1a1915;
+}
+
+.swatch-saved {
+  background: #1a1915;
+}
+
+.swatch-off {
+  background: #6e6a63;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.data-table {
+  margin-top: 0.65rem;
+}
+
+.data-table summary {
+  display: list-item;
+  min-height: 2.25rem;
+  cursor: pointer;
+  color: var(--rust);
+  font-size: 0.85rem;
+}
+
+.chart-table {
+  width: 100%;
+  margin-top: 0.45rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.chart-table th[scope='row'] {
+  font-weight: 500;
+}
+
+.analysis-finding {
+  max-width: 42rem;
+  margin-top: 1.35rem;
+}
+
+.analysis-finding p {
+  margin: 0.45rem 0 0;
+  line-height: 1.6;
+}
+
+.tile-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sample-tile {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fbfaf7;
+}
+
+.tile-value {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-newsreader);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.tile-label {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 700px) {
+  .tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 800px) {
+  .chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .chart-span {
+    grid-column: 1 / -1;
+  }
+
+  .tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch-off {
+    transform: none;
+  }
+}

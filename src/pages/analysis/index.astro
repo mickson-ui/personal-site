@@ -1,0 +1,65 @@
+---
+import { getCollection, render } from 'astro:content';
+import Chart from '../../components/charts/Chart.astro';
+import Base from '../../layouts/Base.astro';
+
+const entries = (await getCollection('analysis')).sort((a, b) => a.data.order - b.data.order);
+const pieces = await Promise.all(
+  entries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  }),
+);
+
+const description =
+  'KPI dashboards designed for the Ghana Library Authority, and example charts built on sample data. Anything that is not from a named, published source is labelled example data or sample data.';
+---
+
+<Base title="Analysis" description={description}>
+  <div class="shell pb-8 pt-10 md:pt-16">
+    <p class="eyebrow">Analysis desk</p>
+    <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+      Data, then the question it answers
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
+
+    {pieces.map(({ entry, Content }) => (
+      <section class="analysis-section" id={entry.id} aria-labelledby={`${entry.id}-title`}>
+        <p class="eyebrow">{entry.data.kicker}</p>
+        <h2
+          id={`${entry.id}-title`}
+          class="mt-3 font-serif text-[1.8rem] leading-tight md:text-[2.1rem]"
+        >
+          {entry.data.title}
+        </h2>
+        <dl class="analysis-facts">
+          <div>
+            <dt>Question</dt>
+            <dd>{entry.data.question}</dd>
+          </div>
+          <div>
+            <dt>Data</dt>
+            <dd>{entry.data.summary}</dd>
+          </div>
+          {entry.data.method && (
+            <div>
+              <dt>Method</dt>
+              <dd>{entry.data.method}</dd>
+            </div>
+          )}
+        </dl>
+        {entry.data.charts.length > 0 && (
+          <div class="chart-grid">
+            {entry.data.charts.map((chartId) => (
+              <Chart id={chartId} uid={`${entry.id}-${chartId}`} />
+            ))}
+          </div>
+        )}
+        <div class="analysis-finding">
+          <p class="eyebrow">Finding</p>
+          <Content />
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

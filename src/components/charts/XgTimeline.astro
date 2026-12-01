@@ -1,0 +1,127 @@
+---
+import { xgTimeline } from '../../data/sample-charts';
+import { scale, shotRadius } from '../../lib/charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+function outcomeName(outcome: string): string {
+  if (outcome === 'goal') return 'Goal';
+  if (outcome === 'saved') return 'Saved / blocked';
+  return 'Off target';
+}
+
+function mark(event: (typeof xgTimeline.events)[number]) {
+  const x = scale(event.minute, [0, 90], [28, 292]);
+  const r = shotRadius(event.xg);
+  return { ...event, x, r };
+}
+---
+
+<figure class="chart-figure">
+  <div class="chart-card">
+    <div class="mb-2 flex items-baseline justify-between gap-3">
+      <p class="font-serif text-lg text-ink">{xgTimeline.title}</p>
+      <p class="eyebrow">Example data</p>
+    </div>
+    <svg
+      class="chart-svg"
+      viewBox="0 0 320 120"
+      role="img"
+      aria-labelledby={`${uid}-title ${uid}-desc`}
+    >
+      <title id={`${uid}-title`}>Example xG timeline</title>
+      <desc id={`${uid}-desc`}>
+        Sample shots across 90 minutes. Circle is a goal, square is saved or blocked, diamond is off
+        target. Size is chance quality. Not a published match.
+      </desc>
+      <line x1="28" y1="62" x2="292" y2="62" stroke="#1A1915" stroke-width="1"></line>
+      <text x="28" y="96" fill="#1A1915" font-size="11" font-family="IBM Plex Sans, sans-serif">
+        0
+      </text>
+      <text
+        x="152"
+        y="96"
+        text-anchor="middle"
+        fill="#1A1915"
+        font-size="11"
+        font-family="IBM Plex Sans, sans-serif"
+      >
+        45
+      </text>
+      <text
+        x="292"
+        y="96"
+        text-anchor="end"
+        fill="#1A1915"
+        font-size="11"
+        font-family="IBM Plex Sans, sans-serif"
+      >
+        90
+      </text>
+      {xgTimeline.events.map((event) => {
+        const drawn = mark(event);
+        if (event.outcome === 'goal') {
+          return <circle cx={drawn.x} cy="62" r={drawn.r} fill="#9A3B24" stroke="#1A1915" />;
+        }
+        if (event.outcome === 'saved') {
+          return (
+            <rect
+              x={drawn.x - drawn.r}
+              y={62 - drawn.r}
+              width={drawn.r * 2}
+              height={drawn.r * 2}
+              fill="#1A1915"
+            />
+          );
+        }
+        const d = drawn.r * 1.3;
+        return (
+          <polygon
+            points={`${drawn.x},${62 - d} ${drawn.x + d},62 ${drawn.x},${62 + d} ${drawn.x - d},62`}
+            fill="#6E6A63"
+            stroke="#1A1915"
+            stroke-width="0.6"
+          />
+        );
+      })}
+    </svg>
+    <ul class="legend">
+      <li>
+        <span class="swatch swatch-goal" aria-hidden="true"></span> Goal
+      </li>
+      <li>
+        <span class="swatch swatch-saved" aria-hidden="true"></span> Saved / blocked
+      </li>
+      <li>
+        <span class="swatch swatch-off" aria-hidden="true"></span> Off target
+      </li>
+      <li>Size = chance quality</li>
+    </ul>
+  </div>
+  <figcaption class="chart-caption">{xgTimeline.caption}</figcaption>
+  <details class="data-table">
+    <summary>Data table for the xG timeline</summary>
+    <table class="chart-table">
+      <caption class="sr-only">Sample shots by minute. Not a published match.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Minute</th>
+          <th scope="col">Outcome</th>
+          <th scope="col">Chance quality</th>
+        </tr>
+      </thead>
+      <tbody>
+        {xgTimeline.events.map((event) => (
+          <tr>
+            <th scope="row">{event.minute}</th>
+            <td>{outcomeName(event.outcome)}</td>
+            <td>{event.xg.toFixed(2)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
