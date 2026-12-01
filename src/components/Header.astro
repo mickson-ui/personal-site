@@ -1,5 +1,19 @@
 ---
 import { site } from '../lib/site';
+
+function normalize(value: string): string {
+  if (value.length > 1 && value.endsWith('/')) return value.slice(0, -1);
+  return value;
+}
+
+const path = normalize(Astro.url.pathname);
+
+function current(href: string): 'page' | 'true' | undefined {
+  const target = normalize(href);
+  if (path === target) return 'page';
+  if (target !== '/' && path.startsWith(`${target}/`)) return 'true';
+  return undefined;
+}
 ---
 
 <header class="site-header">
@@ -11,7 +25,9 @@ import { site } from '../lib/site';
       <ul>
         {site.nav.map((item) => (
           <li>
-            <a href={item.href}>{item.label}</a>
+            <a href={item.href} aria-current={current(item.href)}>
+              {item.label}
+            </a>
           </li>
         ))}
       </ul>
@@ -25,7 +41,9 @@ import { site } from '../lib/site';
         <ul>
           {site.nav.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href} aria-current={current(item.href)}>
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>

@@ -2,7 +2,7 @@
 
 Portfolio site for Mickson Bonsu Bossman, a UX/UI designer and frontend developer. The visual source of truth is the approved v4 design: paper background, Newsreader headings, IBM Plex Sans text, and a short list of colours.
 
-Stage 1 is the foundation: the shell, the home page, a 404 page, and the content model. Later stages add the rest of the pages. See [Roadmap](#roadmap).
+Stage 1 is the foundation: the shell, the home page, a 404 page, and the content model. Stage 2 adds the work index and a case study for each project. Later stages add the rest of the pages. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -15,7 +15,7 @@ Stage 1 is the foundation: the shell, the home page, a 404 page, and the content
 
 ## Folder structure
 
-- `src/pages/` — routes. Stage 1 has Home (`/`) and the 404 page.
+- `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), and the 404 page.
 - `src/layouts/Base.astro` — skip link, header, footer, and the document head.
 - `src/components/` — header, footer, project row, monograms, and the example shot map.
 - `src/content/projects/` — one Markdown file per project.
@@ -64,6 +64,7 @@ Create `src/content/projects/your-slug.md`:
 ---
 title: Project name
 summary: One or two sentences, the way you would say them to a recruiter.
+lede: The one line under the case-study title.
 yearLabel: '2026'
 role: Design
 disciplines:
@@ -76,14 +77,22 @@ cover: monogram
 monogram: AB
 ---
 
-A short true paragraph. The case-study page that renders this file is Stage 2.
+## The brief
+
+A short true paragraph. This becomes the case study at `/work/your-slug`.
 ```
 
 `disciplines` is one or more of `design`, `build`, and `analysis`. Those values are what the Stage 2 filter chips will use.
 
-`cover: monogram` needs `monogram` (the letters drawn on the home row). `cover: image` needs `image`. In this stage the only wired screenshot is `boscofam-till`. Do not invent a screenshot. Projects without a real screen keep the typographic monogram.
+`cover: monogram` needs `monogram` (the letters drawn on the row). `cover: image` needs `image` (a path under `src/assets/`, such as `moocs/landing.png`) and `imageAlt`. Do not invent a screenshot. Projects without a real screen keep the typographic monogram.
 
-`featured: true` places the project on the home page, in `order`.
+`yearLabel` and `role` are optional. Leave them out when the CV does not state them, and add a `TODO(mickson)` comment in the file instead of guessing. The work index then shows “Year to confirm” and “To confirm”. `disciplines` can be empty; that project appears only under All.
+
+`screens` is a list of `{ src, alt, caption }`. Omit `src` for a placeholder frame. The case study page turns real files into responsive AVIF and WebP.
+
+`featured: true` places the project on the home page, in `order`. `listSummary` is the shorter line used on `/work`; the home page keeps `summary`.
+
+The filter chips on `/work` are radio buttons. They show and hide projects with CSS, so they work with no JavaScript and with the keyboard.
 
 ## How to add an analysis note
 
@@ -121,4 +130,4 @@ Not deployed from this stage. When you are ready: import the repository in Verce
 - Stage 5: Contact form (Web3Forms/Formspree via env var, mailto fallback, honeypot)
 - Stage 6: SEO (Open Graph, sitemap, JSON-LD), Lighthouse 95+ and accessibility polish
 
-Navigation already points at Work, Analysis, About, CV, and Contact. Until those stages land, those addresses use the 404 page.
+Work is live. Analysis, About, CV, and Contact still use the 404 page until their stages land. PLCDP is not listed: there are no screens yet.

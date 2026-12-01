@@ -28,7 +28,7 @@ test('home renders, the skip link works, and axe is clean', async ({ page }) => 
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'mbonsub9@outlook.com' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'github.com/mickson-ui' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: 'boscofam-pos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'boscofam-pos' })).toBeVisible();
   await expect(page.getByText('EXAMPLE DATA', { exact: false }).first()).toBeVisible();
 
   await page.keyboard.press('Tab');
@@ -43,7 +43,7 @@ test('home renders, the skip link works, and axe is clean', async ({ page }) => 
 
 test('primary nav routes that are not built yet use the 404 page', async ({ page }) => {
   const errors = trackErrors(page);
-  for (const label of ['Work', 'Analysis', 'About', 'CV', 'Contact']) {
+  for (const label of ['Analysis', 'About', 'CV', 'Contact']) {
     await page.goto('/');
     await page
       .getByRole('navigation', { name: 'Primary' })

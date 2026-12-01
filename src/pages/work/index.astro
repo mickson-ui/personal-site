@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectRow from '../../components/ProjectRow.astro';
+import Base from '../../layouts/Base.astro';
+import { sortByOrder, workFilters } from '../../lib/work';
+
+const projects = sortByOrder(await getCollection('projects'));
+const description =
+  'Only work that exists. Design case studies from Ghana Library Authority, two platforms from the CV, and the products being built. Nothing here is a future concept.';
+---
+
+<Base title="Work" description={description}>
+  <section class="shell work pb-8 pt-10 md:pt-16">
+    <p class="eyebrow">Work</p>
+    <h1 class="mt-4 max-w-[14ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+      Selected and archived work
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
+
+    <fieldset class="chips">
+      <legend class="sr-only">Filter projects</legend>
+      {workFilters.map((filter) => (
+        <label class="chip">
+          <input
+            type="radio"
+            name="discipline"
+            id={`filter-${filter.id}`}
+            checked={filter.id === 'all'}
+          />
+          <span>{filter.label}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    <ul class="project-list">
+      {projects.map((project, index) => (
+        <ProjectRow project={project} variant="index" eager={index === 0} />
+      ))}
+    </ul>
+  </section>
+</Base>
