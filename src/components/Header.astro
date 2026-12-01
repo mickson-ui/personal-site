@@ -1,0 +1,35 @@
+---
+import { site } from '../lib/site';
+---
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="/">
+      {site.wordmark}
+    </a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <ul>
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <details class="nav-mobile">
+      <summary class="nav-toggle">
+        <span class="sr-only">Menu</span>
+        <span class="bars" aria-hidden="true"></span>
+      </summary>
+      <nav aria-label="Primary">
+        <ul>
+          {site.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
