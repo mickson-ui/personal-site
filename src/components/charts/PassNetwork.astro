@@ -1,0 +1,105 @@
+---
+import { passNetwork } from '../../data/sample-charts';
+import { barLength, scale } from '../../lib/charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const maxPasses = Math.max(...passNetwork.nodes.map((node) => node.passes));
+const maxVolume = Math.max(...passNetwork.links.map((link) => link.volume));
+const byId = new Map(passNetwork.nodes.map((node) => [node.id, node]));
+
+function point(id: string): { x: number; y: number } {
+  const node = byId.get(id);
+  if (!node) return { x: 0, y: 0 };
+  return {
+    x: scale(node.x, [0, 100], [28, 292]),
+    y: scale(node.y, [0, 100], [24, 176]),
+  };
+}
+---
+
+<figure class="chart-figure">
+  <div class="chart-card">
+    <div class="mb-2 flex items-baseline justify-between gap-3">
+      <p class="font-serif text-lg text-ink">{passNetwork.title}</p>
+      <p class="eyebrow">Example data</p>
+    </div>
+    <svg
+      class="chart-svg"
+      viewBox="0 0 320 200"
+      role="img"
+      aria-labelledby={`${uid}-title ${uid}-desc`}
+    >
+      <title id={`${uid}-title`}>Example pass network</title>
+      <desc id={`${uid}-desc`}>
+        Sample passing connections. Bigger labels played more passes. Thicker lines are busier
+        pairs. Position codes, not a real team.
+      </desc>
+      <rect x="16" y="12" width="288" height="176" fill="#E7E3D8" stroke="#8A8478"></rect>
+      {passNetwork.links.map((link) => {
+        const from = point(link.from);
+        const to = point(link.to);
+        const width = 1 + barLength(link.volume, maxVolume, 5);
+        return (
+          <line
+            x1={from.x}
+            y1={from.y}
+            x2={to.x}
+            y2={to.y}
+            stroke="#9A3B24"
+            stroke-width={width}
+            stroke-linecap="round"
+          />
+        );
+      })}
+      {passNetwork.nodes.map((node) => {
+        const at = point(node.id);
+        const r = 7 + barLength(node.passes, maxPasses, 7);
+        return (
+          <g>
+            <circle cx={at.x} cy={at.y} r={r} fill="#1A1915" />
+            <text
+              x={at.x}
+              y={at.y + 3}
+              text-anchor="middle"
+              fill="#F8F6F2"
+              font-size="7"
+              font-family="IBM Plex Sans, sans-serif"
+            >
+              {node.id}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+    <p class="legend">
+      Node label = position code. Node size = passes played. Line thickness = passes between a pair.
+    </p>
+  </div>
+  <figcaption class="chart-caption">{passNetwork.caption}</figcaption>
+  <details class="data-table">
+    <summary>Data table for the pass network</summary>
+    <table class="chart-table">
+      <caption class="sr-only">Sample passes between position codes. Not a real eleven.</caption>
+      <thead>
+        <tr>
+          <th scope="col">From</th>
+          <th scope="col">To</th>
+          <th scope="col">Passes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {passNetwork.links.map((link) => (
+          <tr>
+            <th scope="row">{link.from}</th>
+            <td>{link.to}</td>
+            <td>{link.volume}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>

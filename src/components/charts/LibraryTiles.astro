@@ -1,0 +1,45 @@
+---
+import { libraryTiles } from '../../data/sample-charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+---
+
+<figure class="chart-figure">
+  <div class="mb-3 flex items-baseline justify-between gap-3">
+    <p id={`${uid}-title`} class="font-serif text-lg text-ink">
+      {libraryTiles.title}
+    </p>
+    <p class="eyebrow">Sample data</p>
+  </div>
+  <ul class="tile-grid" aria-labelledby={`${uid}-title`}>
+    {libraryTiles.tiles.map((tile) => (
+      <li class="sample-tile">
+        <p class="eyebrow">Sample</p>
+        <p class="tile-value">{tile.value}</p>
+        <p class="tile-label">{tile.label}</p>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="chart-caption">{libraryTiles.caption}</figcaption>
+  <table class="chart-table">
+    <caption class="sr-only">Example library figures for the layout. Not a live extract.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Figure</th>
+        <th scope="col">Example value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {libraryTiles.tiles.map((tile) => (
+        <tr>
+          <th scope="row">{tile.label}</th>
+          <td>{tile.value}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
