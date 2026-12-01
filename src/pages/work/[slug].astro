@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseScreens from '../../components/CaseScreens.astro';
+import Base from '../../layouts/Base.astro';
+import { adjacentByOrder, caseEyebrow, sortByOrder } from '../../lib/work';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id } }));
+}
+
+const { slug } = Astro.params;
+const projects = sortByOrder(await getCollection('projects'));
+const project = projects.find((item) => item.id === slug);
+if (!project || !slug) {
+  throw new Error(`Missing case study for ${slug ?? 'unknown slug'}`);
+}
+
+const { previous, next } = adjacentByOrder(projects, project.id);
+const { Content } = await render(project);
+const { title, lede, summary, facts, screens, screensLabel, screensNote, monogram } = project.data;
+---
+
+<Base title={title} description={lede || summary}>
+  <article class="shell pb-4 pt-10 md:pt-16">
+    <p class="eyebrow">{caseEyebrow(project.data)}</p>
+    <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.6rem,1.2rem+4vw,4.5rem)] leading-[1.02]">
+      {title}
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">{lede}</p>
+
+    {facts.length > 0 && (
+      <dl class="fact-grid">
+        {facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <div class="case-body">
+      <Content />
+    </div>
+
+    <CaseScreens
+      screens={screens}
+      label={screensLabel}
+      note={screensNote}
+      monogram={monogram ?? title}
+    />
+
+    <nav class="case-pager" aria-label="Other projects">
+      {previous ? (
+        <a rel="prev" href={`/work/${previous.id}`}>
+          <span class="eyebrow">Previous</span>
+          <span class="pager-title">{previous.data.title}</span>
+        </a>
+      ) : (
+        <span></span>
+      )}
+      {next ? (
+        <a rel="next" href={`/work/${next.id}`}>
+          <span class="eyebrow">Next</span>
+          <span class="pager-title">{next.data.title}</span>
+        </a>
+      ) : (
+        <span></span>
+      )}
+    </nav>
+  </article>
+</Base>

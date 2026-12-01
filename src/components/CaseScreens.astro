@@ -1,0 +1,63 @@
+---
+import { Picture } from 'astro:assets';
+import type { ProjectData } from '../content/schema';
+import { projectImage } from '../lib/assets';
+import Monogram from './Monogram.astro';
+
+interface Props {
+  screens: ProjectData['screens'];
+  label?: string;
+  note?: string;
+  monogram: string;
+}
+
+const { screens, label, note, monogram } = Astro.props;
+const frames = screens.map((screen) => {
+  const image = screen.src ? projectImage(screen.src) : null;
+  return { ...screen, image };
+});
+const phones =
+  frames.length > 0 &&
+  frames.every((frame) => frame.image && frame.image.height > frame.image.width);
+---
+
+{frames.length > 0 && (
+  <section class="case-screens" aria-labelledby="screens-heading">
+    <div class="mb-5 flex items-baseline justify-between gap-4">
+      <h2 id="screens-heading" class="font-serif text-[1.7rem] leading-tight">
+        Screens
+      </h2>
+      {label && <p class="eyebrow">{label}</p>}
+    </div>
+    <ul class:list={['screen-grid', { 'screen-grid-phones': phones }]}>
+      {frames.map((frame) => (
+        <li>
+          <figure class="screen-figure">
+            {frame.image ? (
+              <Picture
+                src={frame.image}
+                formats={['avif', 'webp']}
+                widths={phones ? [375, 750] : [640, 960, 1280]}
+                sizes={
+                  phones
+                    ? '(min-width: 900px) 280px, 70vw'
+                    : '(min-width: 900px) 540px, calc(100vw - 2.5rem)'
+                }
+                alt={frame.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div class="placeholder-frame">
+                <p class="eyebrow">Placeholder</p>
+                <Monogram label={monogram} />
+              </div>
+            )}
+            <figcaption>{frame.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {note && <p class="screens-note">{note}</p>}
+  </section>
+)}

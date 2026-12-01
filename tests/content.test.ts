@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
@@ -87,6 +87,7 @@ describe('project schema', () => {
     const result = projectSchema.parse({
       title: 'Untitled',
       summary: 'A line.',
+      lede: 'A subtitle.',
       yearLabel: '2026',
       role: 'Design',
       disciplines: ['design'],
@@ -96,6 +97,44 @@ describe('project schema', () => {
       monogram: 'AB',
     });
     expect(result.featured).toBe(false);
+  });
+
+  it('allows a project with no year and no role', () => {
+    const result = projectSchema.parse({
+      title: 'Untitled',
+      summary: 'Listed on the CV.',
+      lede: 'A subtitle.',
+      order: 9,
+      cover: 'monogram',
+      monogram: 'AB',
+    });
+    expect(result.yearLabel).toBeUndefined();
+    expect(result.role).toBeUndefined();
+    expect(result.disciplines).toEqual([]);
+  });
+
+  it('points every image path at a real file', () => {
+    for (const project of projects) {
+      if (project.data.image) {
+        expect(existsSync(path.join(root, 'src/assets', project.data.image)), project.name).toBe(
+          true,
+        );
+      }
+      for (const screen of project.data.screens) {
+        if (screen.src) {
+          expect(existsSync(path.join(root, 'src/assets', screen.src)), screen.src).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('marks missing year or role with a TODO for Mickson', () => {
+    const gaps = projects.filter((project) => !project.data.yearLabel || !project.data.role);
+    expect(gaps.map((project) => project.name).sort()).toEqual(['oonpay.md', 'societact.md']);
+    for (const project of gaps) {
+      const raw = readFileSync(path.join(root, 'src/content/projects', project.name), 'utf8');
+      expect(raw).toContain('TODO(mickson)');
+    }
   });
 });
 
