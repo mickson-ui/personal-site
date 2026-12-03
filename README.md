@@ -125,8 +125,8 @@ The site shows only the email and GitHub from the design: `mbonsub9@outlook.com`
 
 Copy `.env.example` to `.env` when a form key exists.
 
-| Variable | Purpose |
-| --- | --- |
+| Variable               | Purpose                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `PUBLIC_WEB3FORMS_KEY` | Public Web3Forms access key. Empty means `/contact` shows the email and GitHub fallback and hides the form. |
 
 The key is baked in at build time and is meant to be public. The endpoint, field name, and honeypot live in `src/lib/contact.ts`. Point `endpoint` at `https://formspree.io/f/…` later if the form moves to Formspree. The honeypot field is `botcheck`.
