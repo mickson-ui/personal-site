@@ -128,9 +128,9 @@ describe('project schema', () => {
     }
   });
 
-  it('marks missing year or role with a TODO for Mickson', () => {
+  it('records a year and a role, or leaves a TODO for Mickson', () => {
     const gaps = projects.filter((project) => !project.data.yearLabel || !project.data.role);
-    expect(gaps.map((project) => project.name).sort()).toEqual(['oonpay.md', 'societact.md']);
+    expect(gaps.map((project) => project.name)).toEqual([]);
     for (const project of gaps) {
       const raw = readFileSync(path.join(root, 'src/content/projects', project.name), 'utf8');
       expect(raw).toContain('TODO(mickson)');

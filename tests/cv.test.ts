@@ -39,6 +39,20 @@ describe('CV entries', () => {
       .sort((a, b) => a.data.order - b.data.order)
       .map((entry) => entry.data.title);
     expect(experience.some((entry) => entry.data.org === 'Ghana Library Authority')).toBe(true);
+    expect(experience.map((entry) => entry.data.title)).toEqual(
+      expect.arrayContaining([
+        'Freelance UX/UI designer — OonPay',
+        'Freelance UX/UI designer — SocietAct',
+      ]),
+    );
+    for (const title of [
+      'Freelance UX/UI designer — OonPay',
+      'Freelance UX/UI designer — SocietAct',
+    ]) {
+      const entry = experience.find((item) => item.data.title === title);
+      expect(entry?.data.start).toBe('2022');
+      expect(entry?.data.end).toBe('2022');
+    }
     expect(education.map((entry) => entry.data.org).sort()).toEqual([
       'Pentecost University',
       'Tomas Bata University in Zlín',
