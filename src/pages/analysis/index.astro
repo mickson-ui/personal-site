@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Chart from '../../components/charts/Chart.astro';
 import Base from '../../layouts/Base.astro';
+import { analysisJsonLd } from '../../lib/seo';
 
 const entries = (await getCollection('analysis')).sort((a, b) => a.data.order - b.data.order);
 const pieces = await Promise.all(
@@ -15,7 +16,19 @@ const description =
   'KPI dashboards designed for the Ghana Library Authority, and example charts built on sample data. Anything that is not from a named, published source is labelled example data or sample data.';
 ---
 
-<Base title="Analysis" description={description}>
+<Base
+  title="Analysis"
+  description={description}
+  jsonLd={analysisJsonLd(
+    { description },
+    pieces.map(({ entry }) => ({
+      id: entry.id,
+      title: entry.data.title,
+      description: entry.data.summary,
+    })),
+    Astro.site,
+  )}
+>
   <div class="shell pb-8 pt-10 md:pt-16">
     <p class="eyebrow">Analysis desk</p>
     <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">

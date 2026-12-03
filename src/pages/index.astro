@@ -5,6 +5,7 @@ import till from '../assets/boscofam/till-cart-cover.png';
 import ProjectRow from '../components/ProjectRow.astro';
 import ShotMap from '../components/ShotMap.astro';
 import Base from '../layouts/Base.astro';
+import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
 const projects = (await getCollection('projects'))
@@ -12,7 +13,7 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title={site.title} description={site.description}>
+<Base title={site.title} description={site.description} jsonLd={personJsonLd(Astro.site)}>
   <section class="shell pb-2 pt-8 md:pt-14">
     <div class="intro">
       <div>

@@ -1,16 +1,25 @@
 ---
+import plex400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import news500 from '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site } from '../lib/site';
+import { canonicalPath, ogImagePath, serializeJsonLd, siteUrl } from '../lib/seo';
 
 interface Props {
   title: string;
   description: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: unknown;
 }
 
-const { title, description } = Astro.props;
+const { title, description, ogType = 'website', jsonLd } = Astro.props;
 const documentTitle = title.includes(site.name) ? title : `${title} — ${site.name}`;
+const origin = Astro.site ?? 'https://miksik.vercel.app';
+const canonical = siteUrl(canonicalPath(Astro.url.pathname), origin);
+const image = siteUrl(ogImagePath, origin);
+const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.';
 ---
 
 <!doctype html>
@@ -21,7 +30,25 @@ const documentTitle = title.includes(site.name) ? title : `${title} — ${site.n
     <meta name="description" content={description} />
     <meta name="theme-color" content="#F8F6F2" />
     <title>{documentTitle}</title>
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={news500} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plex400} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={documentTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={serializeJsonLd(jsonLd)} />}
   </head>
   <body>
     <a class="skip-link" href="#content">
