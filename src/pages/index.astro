@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import till from '../assets/boscofam/till-cart-cover.png';
 import ProjectRow from '../components/ProjectRow.astro';
@@ -8,12 +8,31 @@ import Base from '../layouts/Base.astro';
 import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
+const heroSizes = '(min-width: 1160px) 1120px, calc(100vw - 2.5rem)';
+const heroWidths = [640, 960, 1280];
+const hero = await getImage({
+  src: till,
+  format: 'avif',
+  widths: heroWidths,
+  sizes: heroSizes,
+});
+
 const projects = (await getCollection('projects'))
   .filter((project) => project.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Base title={site.title} description={site.description} jsonLd={personJsonLd(Astro.site)}>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    href={hero.src}
+    imagesrcset={hero.srcSet.attribute}
+    imagesizes={heroSizes}
+    fetchpriority="high"
+  />
   <section class="shell pb-2 pt-8 md:pt-14">
     <div class="intro">
       <div>
@@ -49,17 +68,18 @@ const projects = (await getCollection('projects'))
       <Picture
         src={till}
         formats={['avif', 'webp']}
-        widths={[640, 960, 1280]}
-        sizes="(min-width: 1160px) 1120px, calc(100vw - 2.5rem)"
+        widths={heroWidths}
+        sizes={heroSizes}
         alt="boscofam-pos sale screen with products, an empty cart, and payment for a walk-in customer."
         loading="eager"
+        decoding="sync"
         fetchpriority="high"
       />
     </div>
     <figcaption class="hero-caption">boscofam-pos · the live till</figcaption>
   </figure>
 
-  <section class="shell mt-12 md:mt-16" aria-label="Now">
+  <section class="shell defer-offscreen mt-12 md:mt-16" aria-label="Now">
     <hr class="rule" />
     <div class="py-7 md:py-8">
       <p class="eyebrow">Now</p>
@@ -70,7 +90,7 @@ const projects = (await getCollection('projects'))
     </div>
   </section>
 
-  <section class="shell" id="selected-work" aria-labelledby="selected-heading">
+  <section class="shell defer-offscreen" id="selected-work" aria-labelledby="selected-heading">
     <div class="flex items-baseline justify-between gap-4 pt-2">
       <h2 id="selected-heading" class="eyebrow">
         02 · Selected work
@@ -86,7 +106,7 @@ const projects = (await getCollection('projects'))
     </ul>
   </section>
 
-  <section class="shell mt-14 md:mt-20" aria-labelledby="desk-heading">
+  <section class="shell defer-offscreen mt-14 md:mt-20" aria-labelledby="desk-heading">
     <hr class="rule" />
     <div class="grid items-center gap-8 pt-8 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-12 md:pt-10">
       <ShotMap />

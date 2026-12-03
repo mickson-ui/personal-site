@@ -99,6 +99,13 @@
   }
 }
 
+@media (max-width: 800px) {
+  .defer-offscreen {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 32rem;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -1018,6 +1025,10 @@
   .skip-link,
   .print-button {
     display: none !important;
+  }
+
+  .defer-offscreen {
+    content-visibility: visible;
   }
 
   html,

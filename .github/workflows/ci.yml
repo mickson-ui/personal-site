@@ -26,4 +26,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npx astro preview stop || true
-      - run: npm run lighthouse
+      - run: npm run lighthouse || (node scripts/lighthouse-diagnose.mjs; exit 1)

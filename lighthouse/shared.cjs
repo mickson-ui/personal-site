@@ -52,7 +52,7 @@ function config({ preset, outputDir }) {
         settings: {
           ...(preset ? { preset } : {}),
           skipAudits,
-          chromeFlags: '--no-sandbox --disable-dev-shm-usage',
+          chromeFlags: '--headless=new --no-sandbox --disable-dev-shm-usage',
         },
       },
       assert: {

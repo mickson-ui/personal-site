@@ -32,6 +32,7 @@ const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.
     <title>{documentTitle}</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
     <link rel="preload" href={news500} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plex400} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={ogType} />
