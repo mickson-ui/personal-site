@@ -9,6 +9,7 @@ export default tseslint.config(
       '.astro/**',
       'node_modules/**',
       'playwright-report/**',
+      '.lighthouseci/**',
       'test-results/**',
       'coverage/**',
     ],
@@ -16,4 +17,28 @@ export default tseslint.config(
   eslint.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
+  {
+    files: ['lighthouse/**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        module: 'readonly',
+        require: 'readonly',
+        process: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
 );

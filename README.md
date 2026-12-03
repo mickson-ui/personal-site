@@ -2,7 +2,7 @@
 
 Portfolio site for Mickson Bonsu Bossman, a UX/UI designer and frontend developer. The visual source of truth is the approved v4 design: paper background, Newsreader headings, IBM Plex Sans text, and a short list of colours.
 
-Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 is the analysis desk. Stage 4 is About and the CV. Stage 5 is the contact page. See [Roadmap](#roadmap).
+Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 is the analysis desk. Stage 4 is About and the CV. Stage 5 is the contact page. Stage 6 is SEO, Lighthouse, and the accessibility pass. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -10,14 +10,17 @@ Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 i
 - **TypeScript, strict.** `astro check` fails the build when a component or a content field is wrong, instead of shipping a blank section.
 - **Tailwind CSS.** Layout uses utilities. The colours and fonts are defined once as CSS variables and mapped into the Tailwind theme, so `bg-paper` and `var(--paper)` are the same value.
 - **Zod content collections.** Projects and analysis notes are Markdown files with a schema. Adding a project is one file. The Work index that lists every project is Stage 2; the home page already reads the featured ones.
-- **ESLint, Prettier, Vitest, Playwright, and axe.** Formatting, lint, schema tests, and a browser smoke test: every current page renders, the keyboard skip link works, the console stays quiet, and axe reports no violations.
-- **GitHub Actions.** Pull requests run format, lint, typecheck, unit tests, the production build, and the browser test.
+- **ESLint, Prettier, Vitest, Playwright, and axe.** Formatting, lint, schema tests, and a browser smoke test: every current page renders, the keyboard skip link works, the console stays quiet, and axe reports no violations on every route.
+- **GitHub Actions.** Pull requests run format, lint, typecheck, unit tests, the production build, the browser test, and Lighthouse on mobile and desktop. The score floors are 95 for Performance, Accessibility, Best Practices, and SEO.
 
 ## Folder structure
 
 - `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), Analysis (`/analysis`), About (`/about`), CV (`/cv`), Contact (`/contact`), and the 404 page.
 - `src/content/cv/` — experience, education, and skills for the CV page. One Markdown file per entry.
-- `src/layouts/Base.astro` — skip link, header, footer, and the document head.
+- `src/layouts/Base.astro` — skip link, header, footer, canonical URL, Open Graph, and the document head.
+- `src/lib/seo.ts` — JSON-LD for the person, case studies, and analysis notes.
+- `public/og.png` — the 1200×630 share image. `npm run og` rebuilds it from the design tokens.
+- `lighthouse/` — Lighthouse CI configs for mobile and desktop.
 - `src/components/` — header, footer, project row, monograms, and the example shot map.
 - `src/content/projects/` — one Markdown file per project.
 - `src/content/analysis/` — one Markdown file per analysis note. The analysis page is Stage 3; the files are already checked by the schema.
@@ -144,3 +147,5 @@ Not deployed from this stage. When you are ready: import the repository in Verce
 - Stage 6: SEO (Open Graph, sitemap, JSON-LD), Lighthouse 95+ and accessibility polish
 
 Work, Analysis, About, CV, and Contact are live. PLCDP is not listed: there are no screens yet. The CV print stylesheet is `@media print` in `src/styles/global.css` (A4, no header or footer, link URLs after each link). Production is [https://miksik.vercel.app](https://miksik.vercel.app). Set `PUBLIC_WEB3FORMS_KEY` in the Vercel project when the form should replace the email fallback.
+
+The canonical origin is `https://miksik.vercel.app`. Every page sets its own title and description, a canonical URL, and Open Graph and Twitter card tags that point at `/og.png`. `robots.txt` allows crawling and points at `sitemap-index.xml`. Home and About carry a Person record (`jobTitle` is Junior Data Analyst, `sameAs` is the GitHub profile, and the email is included). Case studies are Articles. The analysis desk is a CollectionPage of CreativeWork notes. None of that data includes a phone number or a street address.

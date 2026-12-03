@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import CaseScreens from '../../components/CaseScreens.astro';
 import Base from '../../layouts/Base.astro';
+import { articleJsonLd } from '../../lib/seo';
 import { adjacentByOrder, caseEyebrow, sortByOrder } from '../../lib/work';
 
 export async function getStaticPaths() {
@@ -19,9 +20,15 @@ if (!project || !slug) {
 const { previous, next } = adjacentByOrder(projects, project.id);
 const { Content } = await render(project);
 const { title, lede, summary, facts, screens, screensLabel, screensNote, monogram } = project.data;
+const description = lede || summary;
 ---
 
-<Base title={title} description={lede || summary}>
+<Base
+  title={title}
+  description={description}
+  ogType="article"
+  jsonLd={articleJsonLd({ title, description, pathname: `/work/${slug}` }, Astro.site)}
+>
   <article class="shell pb-4 pt-10 md:pt-16">
     <p class="eyebrow">{caseEyebrow(project.data)}</p>
     <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.6rem,1.2rem+4vw,4.5rem)] leading-[1.02]">

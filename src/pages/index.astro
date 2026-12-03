@@ -1,18 +1,38 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import till from '../assets/boscofam/till-cart-cover.png';
 import ProjectRow from '../components/ProjectRow.astro';
 import ShotMap from '../components/ShotMap.astro';
 import Base from '../layouts/Base.astro';
+import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
+
+const heroSizes = '(min-width: 1160px) 1120px, calc(100vw - 2.5rem)';
+const heroWidths = [640, 800, 1280];
+const hero = await getImage({
+  src: till,
+  format: 'webp',
+  widths: heroWidths,
+  sizes: heroSizes,
+});
 
 const projects = (await getCollection('projects'))
   .filter((project) => project.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title={site.title} description={site.description}>
+<Base title={site.title} description={site.description} jsonLd={personJsonLd(Astro.site)}>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/webp"
+    href={hero.src}
+    imagesrcset={hero.srcSet.attribute}
+    imagesizes={heroSizes}
+    fetchpriority="high"
+  />
   <section class="shell pb-2 pt-8 md:pt-14">
     <div class="intro">
       <div>
@@ -47,11 +67,12 @@ const projects = (await getCollection('projects'))
     <div class="hero-frame">
       <Picture
         src={till}
-        formats={['avif', 'webp']}
-        widths={[640, 960, 1280]}
-        sizes="(min-width: 1160px) 1120px, calc(100vw - 2.5rem)"
+        formats={['webp']}
+        widths={heroWidths}
+        sizes={heroSizes}
         alt="boscofam-pos sale screen with products, an empty cart, and payment for a walk-in customer."
         loading="eager"
+        decoding="async"
         fetchpriority="high"
       />
     </div>
@@ -85,7 +106,7 @@ const projects = (await getCollection('projects'))
     </ul>
   </section>
 
-  <section class="shell mt-14 md:mt-20" aria-labelledby="desk-heading">
+  <section class="shell defer-offscreen mt-14 md:mt-20" aria-labelledby="desk-heading">
     <hr class="rule" />
     <div class="grid items-center gap-8 pt-8 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-12 md:pt-10">
       <ShotMap />

@@ -8,6 +8,7 @@ dist-form/
 .env.*
 !.env.example
 playwright-report/
+.lighthouseci/
 test-results/
 blob-report/
 coverage/
