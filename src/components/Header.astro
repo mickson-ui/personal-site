@@ -1,5 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
+import { primaryNav, navLabel } from '../lib/nav';
 import { site } from '../lib/site';
+
+const items = primaryNav(
+  (await getCollection('projects')).length,
+  (await getCollection('analysis')).length,
+);
 
 function normalize(value: string): string {
   if (value.length > 1 && value.endsWith('/')) return value.slice(0, -1);
@@ -9,10 +16,14 @@ function normalize(value: string): string {
 const path = normalize(Astro.url.pathname);
 
 function current(href: string): 'page' | 'true' | undefined {
-  const target = normalize(href);
+  const target = normalize(href.split('#')[0] ?? href);
   if (path === target) return 'page';
   if (target !== '/' && path.startsWith(`${target}/`)) return 'true';
   return undefined;
+}
+
+function letters(value: string) {
+  return [...value].map((character, index) => ({ character, index }));
 }
 ---
 
@@ -23,10 +34,22 @@ function current(href: string): 'page' | 'true' | undefined {
     </a>
     <nav class="nav-desktop" aria-label="Primary">
       <ul>
-        {site.nav.map((item) => (
+        {items.map((item) => (
           <li>
             <a href={item.href} aria-current={current(item.href)}>
-              {item.label}
+              <span class="roll">
+                <span class="roll-face">
+                  {letters(item.label).map((letter) => (
+                    <span style={`--i:${letter.index}`}>{letter.character}</span>
+                  ))}
+                </span>
+                <span class="roll-face roll-rust" aria-hidden="true">
+                  {letters(item.label).map((letter) => (
+                    <span style={`--i:${letter.index}`}>{letter.character}</span>
+                  ))}
+                </span>
+              </span>
+              {item.count != null && <span class="nav-count"> [{item.count}]</span>}
             </a>
           </li>
         ))}
@@ -39,15 +62,36 @@ function current(href: string): 'page' | 'true' | undefined {
       </summary>
       <nav aria-label="Primary">
         <ul>
-          {site.nav.map((item) => (
+          {items.map((item) => (
             <li>
               <a href={item.href} aria-current={current(item.href)}>
-                {item.label}
+                {navLabel(item)}
               </a>
             </li>
           ))}
         </ul>
       </nav>
     </details>
+  </div>
+  <div class="nav-pill" data-pill>
+    <a class="pill-mark" href="/" aria-label={site.wordmark}>
+      M
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        {items
+          .filter((item) => item.href !== '/contact')
+          .map((item) => (
+            <li>
+              <a href={item.href} aria-current={current(item.href)}>
+                {navLabel(item)}
+              </a>
+            </li>
+          ))}
+      </ul>
+    </nav>
+    <a class="button button-primary pill-contact" href="/contact">
+      Contact
+    </a>
   </div>
 </header>

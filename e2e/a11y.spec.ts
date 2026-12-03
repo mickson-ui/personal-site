@@ -49,4 +49,6 @@ test('reduced motion turns off smooth scrolling', async ({ page }) => {
     () => getComputedStyle(document.documentElement).scrollBehavior,
   );
   expect(behavior).toBe('auto');
+  await expect(page.locator('html')).not.toHaveClass(/intro-run/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

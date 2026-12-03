@@ -1,4 +1,5 @@
 ---
+import SectionLabel from '../components/SectionLabel.astro';
 import Base from '../layouts/Base.astro';
 import { contactForm, contactKey, isContactFormEnabled } from '../lib/contact';
 import { site } from '../lib/site';
@@ -11,7 +12,7 @@ const description = 'Write to Mickson Bonsu Bossman about a role, a project, or 
 
 <Base title="Contact" description={description}>
   <section class="shell contact pb-8 pt-10 md:pt-16">
-    <p class="eyebrow">Contact</p>
+    <SectionLabel index="05 / 05" label="— Contact" />
     <h1 class="mt-4 max-w-[12ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
       Write a note
     </h1>

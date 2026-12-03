@@ -1,15 +1,24 @@
 ---
+import { getCollection } from 'astro:content';
+import SectionLabel from '../components/SectionLabel.astro';
 import Base from '../layouts/Base.astro';
+import { formatSpan } from '../lib/cv';
 import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
 const description =
   'Ing. Mickson Bonsu Bossman, a UX/UI designer and frontend developer moving into junior data analysis. Five years at Ghana Library Authority, 2020–2025.';
+
+const entries = (await getCollection('cv')).sort((a, b) => a.data.order - b.data.order);
+const experience = entries.filter((entry) => entry.data.kind === 'experience');
+const education = entries.filter((entry) => entry.data.kind === 'education');
+const skills = entries.filter((entry) => entry.data.kind === 'skill');
 ---
 
 <Base title="About" description={description} jsonLd={personJsonLd(Astro.site)}>
   <!-- TODO(mickson): replace the monogram with a portrait photo. -->
   <section class="shell about-layout pb-8 pt-10 md:pt-16">
+    <SectionLabel index="04 / 05" label="— About" />
     <div>
       <p class="eyebrow">About</p>
       <h1 class="mt-4 font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.05]">
@@ -57,5 +66,47 @@ const description =
       </p>
       <figcaption>Portrait · to come</figcaption>
     </figure>
+  </section>
+
+  <section class="shell cv about-cv" id="cv">
+    <SectionLabel index="04 / 05" label="— CV" />
+    <div class="cv-heading">
+      <h2>Ing. {site.name}</h2>
+      <a class="button button-primary print-button" href="/cv">
+        Print / Save as PDF
+      </a>
+    </div>
+    <p>UX/UI designer and frontend developer, moving into junior data analysis.</p>
+    <h3>Experience</h3>
+    <ul class="cv-list">
+      {experience.map((entry) => (
+        <li class="cv-item">
+          <p class="text-sm text-muted">{formatSpan(entry.data.start, entry.data.end)}</p>
+          <div>
+            <p class="cv-role">{entry.data.title}</p>
+            {entry.data.org && <p class="cv-org">{entry.data.org}</p>}
+          </div>
+          {entry.data.summary && <p>{entry.data.summary}</p>}
+        </li>
+      ))}
+    </ul>
+    <h3>Education</h3>
+    <ul class="cv-list">
+      {education.map((entry) => (
+        <li class="cv-item">
+          <p class="text-sm text-muted">{formatSpan(entry.data.start, entry.data.end)}</p>
+          <div>
+            <p class="cv-role">{entry.data.title}</p>
+            {entry.data.org && <p class="cv-org">{entry.data.org}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <h3>Skills</h3>
+    <ul class="skill-list">
+      {skills.map((entry) => (
+        <li>{entry.data.title}</li>
+      ))}
+    </ul>
   </section>
 </Base>
