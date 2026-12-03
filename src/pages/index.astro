@@ -9,10 +9,10 @@ import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
 const heroSizes = '(min-width: 1160px) 1120px, calc(100vw - 2.5rem)';
-const heroWidths = [640, 960, 1280];
+const heroWidths = [640, 800, 1280];
 const hero = await getImage({
   src: till,
-  format: 'avif',
+  format: 'webp',
   widths: heroWidths,
   sizes: heroSizes,
 });
@@ -27,7 +27,7 @@ const projects = (await getCollection('projects'))
     slot="head"
     rel="preload"
     as="image"
-    type="image/avif"
+    type="image/webp"
     href={hero.src}
     imagesrcset={hero.srcSet.attribute}
     imagesizes={heroSizes}
@@ -67,7 +67,7 @@ const projects = (await getCollection('projects'))
     <div class="hero-frame">
       <Picture
         src={till}
-        formats={['avif', 'webp']}
+        formats={['webp']}
         widths={heroWidths}
         sizes={heroSizes}
         alt="boscofam-pos sale screen with products, an empty cart, and payment for a walk-in customer."
