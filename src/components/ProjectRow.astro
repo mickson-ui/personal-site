@@ -30,7 +30,7 @@ const href = `/work/${project.id}`;
 const cover = image ? projectImage(image) : null;
 ---
 
-<li data-disciplines={disciplines.join(' ')}>
+<li class="defer-offscreen" data-disciplines={disciplines.join(' ')}>
   <article class="project-row">
     <div class:list={['thumb', { 'thumb-image': Boolean(cover) }]}>
       {cover ? (

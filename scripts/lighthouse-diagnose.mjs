@@ -32,4 +32,13 @@ for (const file of walk(root)) {
   for (const audit of weak) {
     console.log(`  ${audit.id} ${audit.score} ${audit.display}`);
   }
+  if (score >= 95) continue;
+  const thread = data.audits['mainthread-work-breakdown']?.details?.items ?? [];
+  for (const item of thread) {
+    console.log(`  thread ${item.groupLabel} ${Math.round(item.duration)}ms`);
+  }
+  const tasks = data.audits['long-tasks']?.details?.items ?? [];
+  for (const task of tasks) {
+    console.log(`  long-task ${Math.round(task.duration)}ms ${task.url ?? ''}`);
+  }
 }
