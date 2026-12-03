@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import Monogram from '../components/Monogram.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import Base from '../layouts/Base.astro';
 import { projectImage } from '../lib/assets';
@@ -99,7 +100,7 @@ function kind(disciplines: readonly string[]): string {
                   loading={index === 0 ? 'eager' : 'lazy'}
                 />
               ) : (
-                <span class="card-mark">{project.data.monogram}</span>
+                <Monogram label={project.data.monogram ?? project.data.title} />
               )}
             </a>
             <p class="card-meta">
@@ -153,7 +154,7 @@ function kind(disciplines: readonly string[]): string {
           </a>
         </p>
       </div>
-      <figure class="portrait-slot">
+      <figure class="home-portrait">
         <p class="initials" aria-hidden="true">
           {site.mark}
         </p>

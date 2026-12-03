@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import Monogram from '../../components/Monogram.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { projectImage } from '../../lib/assets';
@@ -95,19 +96,21 @@ function kind(disciplines: readonly string[]): string {
                 </span>
               </a>
               <span class="row-preview" aria-hidden="true">
-                {image ? (
-                  <Picture
-                    src={image}
-                    formats={['webp']}
-                    widths={[360]}
-                    sizes="240px"
-                    alt=""
-                    loading="lazy"
-                  />
-                ) : (
-                  <span class="card-mark">{project.data.monogram}</span>
-                )}
-                <span>{project.data.title}</span>
+                <span class="preview-media">
+                  {image ? (
+                    <Picture
+                      src={image}
+                      formats={['webp']}
+                      widths={[480]}
+                      sizes="256px"
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Monogram label={project.data.monogram ?? project.data.title} />
+                  )}
+                </span>
+                <span class="preview-caption">{project.data.title}</span>
               </span>
             </li>
           );
@@ -131,7 +134,7 @@ function kind(disciplines: readonly string[]): string {
                   loading="lazy"
                 />
               ) : (
-                <span class="card-mark">{project.data.monogram}</span>
+                <Monogram label={project.data.monogram ?? project.data.title} />
               )}
               <span class="sr-only">{project.data.title}</span>
             </a>

@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import CaseScreens from '../../components/CaseScreens.astro';
+import Monogram from '../../components/Monogram.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { projectImage } from '../../lib/assets';
@@ -113,7 +114,7 @@ const nextImage = next?.data.image ? projectImage(next.data.image) : null;
                   loading="lazy"
                 />
               ) : (
-                <span class="card-mark">{next.data.monogram}</span>
+                <Monogram label={next.data.monogram ?? next.data.title} />
               )}
               <span>
                 <span class="eyebrow">{caseEyebrow(next.data)}</span>

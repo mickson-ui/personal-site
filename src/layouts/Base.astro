@@ -101,9 +101,18 @@ const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.
           const preview = row.querySelector('.row-preview');
           if (!preview) return;
           const box = row.getBoundingClientRect();
-          const x = event.clientX - box.left - 120;
-          const limit = Math.max(0, box.width - 240);
-          preview.style.translate = Math.min(limit, Math.max(0, x)) + 'px 0';
+          const title = row.querySelector('.row-title');
+          const width = preview.offsetWidth || 256;
+          const titleRight = title
+            ? title.getBoundingClientRect().right - box.left + 16
+            : box.width * 0.42;
+          let left = titleRight;
+          const viewportLeft = Math.min(
+            window.innerWidth - width - 16,
+            Math.max(16, box.left + left),
+          );
+          left = Math.max(0, viewportLeft - box.left);
+          preview.style.left = left + 'px';
         });
       });
 
