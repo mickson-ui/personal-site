@@ -2,13 +2,13 @@ const { execFileSync } = require('node:child_process');
 const { existsSync } = require('node:fs');
 
 const pages = [
-  'http://127.0.0.1:4321/',
+  'http://127.0.0.1:4321/about',
+  'http://127.0.0.1:4321/contact',
+  'http://127.0.0.1:4321/cv',
   'http://127.0.0.1:4321/work',
   'http://127.0.0.1:4321/work/boscofam-pos',
   'http://127.0.0.1:4321/analysis',
-  'http://127.0.0.1:4321/about',
-  'http://127.0.0.1:4321/cv',
-  'http://127.0.0.1:4321/contact',
+  'http://127.0.0.1:4321/',
 ];
 
 /**
@@ -47,7 +47,9 @@ function config({ preset, outputDir }) {
         startServerReadyPattern: 'Local',
         startServerReadyTimeout: 30000,
         url: pages,
-        numberOfRuns: 1,
+        // The first run on a cold runner records unattributable long tasks.
+        // Three runs let the median ignore that startup pass. Local checks stay at one.
+        numberOfRuns: process.env.CI ? 3 : 1,
         chromePath: chromePath(),
         settings: {
           ...(preset ? { preset } : {}),
