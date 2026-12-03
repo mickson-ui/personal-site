@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatSpan } from '../lib/cv';
+import { site } from '../lib/site';
+
+const entries = (await getCollection('cv')).sort((a, b) => a.data.order - b.data.order);
+const experience = entries.filter((entry) => entry.data.kind === 'experience');
+const education = entries.filter((entry) => entry.data.kind === 'education');
+const skills = entries.filter((entry) => entry.data.kind === 'skill');
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const description =
+  'CV of Ing. Mickson Bonsu Bossman, UX/UI designer and frontend developer moving into junior data analysis.';
+
+function absolute(path: string): string {
+  return new URL(path, Astro.site).href;
+}
+---
+
+<Base title="CV" description={description}>
+  <!-- TODO(mickson): add OonPay and SocietAct under experience only after the year and role are confirmed. -->
+  <article class="shell cv pb-8 pt-10 md:pt-16">
+    <div class="cv-heading">
+      <div>
+        <p class="eyebrow">CV</p>
+        <h1 class="mt-3 font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+          Ing. {site.name}
+        </h1>
+        <p class="mt-4 max-w-xl text-lg leading-relaxed">
+          UX/UI designer and frontend developer, moving into junior data analysis.
+        </p>
+        <p class="mt-4 text-sm">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={site.githubUrl}>{site.githubLabel}</a>
+        </p>
+      </div>
+      <button class="print-button button button-primary" type="button" onclick="window.print()">
+        Print / Save as PDF
+      </button>
+    </div>
+
+    <section class="cv-block" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      <ul class="cv-list">
+        {experience.map((entry) => (
+          <li class="cv-item">
+            <div class="cv-item-top">
+              <h3>{entry.data.title}</h3>
+              {formatSpan(entry.data.start, entry.data.end) && (
+                <p class="text-sm text-muted">{formatSpan(entry.data.start, entry.data.end)}</p>
+              )}
+            </div>
+            {entry.data.org && <p class="cv-org">{entry.data.org}</p>}
+            {entry.data.summary && <p>{entry.data.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv-block" aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      <ul class="cv-list">
+        {education.map((entry) => (
+          <li class="cv-item">
+            <div class="cv-item-top">
+              <h3>{entry.data.title}</h3>
+              {formatSpan(entry.data.start, entry.data.end) && (
+                <p class="text-sm text-muted">{formatSpan(entry.data.start, entry.data.end)}</p>
+              )}
+            </div>
+            {entry.data.org && <p class="cv-org">{entry.data.org}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv-block" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Skills</h2>
+      <ul class="skill-list">
+        {skills.map((entry) => (
+          <li>{entry.data.title}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv-block" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Selected projects</h2>
+      <ul class="cv-list">
+        {projects.map((project) => (
+          <li class="cv-item cv-project">
+            <div class="cv-item-top">
+              <h3>
+                <a href={absolute(`/work/${project.id}`)}>{project.data.title}</a>
+              </h3>
+              <p class="text-sm text-muted">{project.data.yearLabel ?? 'Year to confirm'}</p>
+            </div>
+            <p>{project.data.listSummary ?? project.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</Base>

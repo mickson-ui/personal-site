@@ -65,6 +65,16 @@ export const projectSchema = z
     }
   });
 
+export const cvSchema = z.object({
+  kind: z.enum(['experience', 'education', 'skill']),
+  title: z.string().min(1),
+  org: z.string().min(1).optional(),
+  start: z.string().min(1).optional(),
+  end: z.string().min(1).optional(),
+  summary: z.string().min(1).optional(),
+  order: z.number().int().nonnegative(),
+});
+
 export const analysisSchema = z.object({
   title: z.string().min(1),
   kicker: z.string().min(1),
@@ -78,4 +88,5 @@ export const analysisSchema = z.object({
 
 export type ProjectData = z.infer<typeof projectSchema>;
 export type AnalysisData = z.infer<typeof analysisSchema>;
+export type CvEntry = z.infer<typeof cvSchema>;
 export type ProjectScreen = ProjectData['screens'][number];
