@@ -59,9 +59,7 @@ test('the menu opens on a phone and the page does not overflow', async ({ page }
   await expect(menu).toHaveAccessibleName('Menu');
   await menu.click();
   await expect(
-    page
-      .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: 'Work [8]' }),
+    page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Work [8]' }),
   ).toBeVisible();
 
   await page.setViewportSize({ width: 360, height: 800 });
