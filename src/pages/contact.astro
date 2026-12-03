@@ -6,8 +6,7 @@ import { site } from '../lib/site';
 const key = contactKey();
 const enabled = isContactFormEnabled(key);
 const redirect = new URL(contactForm.redirectPath, Astro.site).href;
-const description =
-  'Write to Mickson Bonsu Bossman by email, or with the contact form when it is connected.';
+const description = 'Write to Mickson Bonsu Bossman about a role, a project, or the work.';
 ---
 
 <Base title="Contact" description={description}>
@@ -72,7 +71,7 @@ const description =
       </form>
     ) : (
       <div class="contact-fallback">
-        <p>The form is not connected yet. Email is the way to write, and the work is on GitHub.</p>
+        <p>Email is the quickest way to reach me.</p>
         <p class="mt-6 flex flex-wrap gap-3">
           <a class="button button-primary" href={`mailto:${site.email}`}>
             {site.email}
