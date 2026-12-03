@@ -97,7 +97,7 @@ const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.
       window.addEventListener('scroll', onScroll, { passive: true });
 
       document.querySelectorAll('[data-preview]').forEach(function (row) {
-        row.addEventListener('pointermove', function (event) {
+        row.addEventListener('pointermove', function () {
           const preview = row.querySelector('.row-preview');
           if (!preview) return;
           const box = row.getBoundingClientRect();
