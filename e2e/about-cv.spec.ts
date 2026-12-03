@@ -39,6 +39,12 @@ test('the CV lists experience, education, and a case study link', async ({ page 
   await page.goto('/cv');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Mickson Bonsu Bossman');
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Freelance UX/UI designer — OonPay' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Freelance UX/UI designer — SocietAct' }),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Education' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible();
   await expect(page.getByText('Pentecost University')).toBeVisible();

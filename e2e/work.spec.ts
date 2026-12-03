@@ -28,7 +28,8 @@ test('the work index filters without JavaScript and stays accessible', async ({ 
   await page.getByRole('radio', { name: 'Design' }).check();
   await expect(page.getByRole('link', { name: 'ReadToSkill' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'boscofam-pos' })).toBeHidden();
-  await expect(page.getByRole('link', { name: 'OonPay' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'OonPay' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'SocietAct' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Library KPI dashboards' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Build' }).check();
