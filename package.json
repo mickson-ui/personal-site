@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:form": "PUBLIC_WEB3FORMS_KEY=test-key OUT_DIR=dist-form astro build",
     "preview": "astro preview",
+    "preview:form": "OUT_DIR=dist-form astro preview",
     "typecheck": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",

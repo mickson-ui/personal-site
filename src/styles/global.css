@@ -1059,3 +1059,79 @@
     break-inside: avoid;
   }
 }
+
+.contact-form,
+.contact-fallback,
+.contact-direct {
+  max-width: 36rem;
+}
+
+.contact-form {
+  margin-top: 1.75rem;
+}
+
+.contact-fallback {
+  margin-top: 1.5rem;
+}
+
+.contact-fallback p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.contact-direct {
+  margin-top: 1.75rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.field label {
+  font-size: 0.92rem;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  padding: 0.7rem 0.85rem;
+}
+
+.field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--rust);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--rust);
+  font-size: 0.9rem;
+}
+
+.contact-status {
+  min-height: 1.4em;
+  margin: 1rem 0 0;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

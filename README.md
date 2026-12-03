@@ -2,7 +2,7 @@
 
 Portfolio site for Mickson Bonsu Bossman, a UX/UI designer and frontend developer. The visual source of truth is the approved v4 design: paper background, Newsreader headings, IBM Plex Sans text, and a short list of colours.
 
-Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 is the analysis desk. Stage 4 is About and the CV. See [Roadmap](#roadmap).
+Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 is the analysis desk. Stage 4 is About and the CV. Stage 5 is the contact page. See [Roadmap](#roadmap).
 
 ## Stack
 
@@ -15,7 +15,7 @@ Stage 1 is the foundation. Stage 2 is the work index and case studies. Stage 3 i
 
 ## Folder structure
 
-- `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), Analysis (`/analysis`), About (`/about`), CV (`/cv`), and the 404 page.
+- `src/pages/` — routes. Home (`/`), Work (`/work`), a case study (`/work/[slug]`), Analysis (`/analysis`), About (`/about`), CV (`/cv`), Contact (`/contact`), and the 404 page.
 - `src/content/cv/` — experience, education, and skills for the CV page. One Markdown file per entry.
 - `src/layouts/Base.astro` — skip link, header, footer, and the document head.
 - `src/components/` — header, footer, project row, monograms, and the example shot map.
@@ -119,9 +119,17 @@ Anything that is not from a named, published source stays labelled example data 
 
 ## Contact details
 
-The footer shows only the email and GitHub from the design: `mbonsub9@outlook.com` and `github.com/mickson-ui`. Do not add a phone number or a street address.
+The site shows only the email and GitHub from the design: `mbonsub9@outlook.com` and `github.com/mickson-ui`. Do not add a phone number or a street address.
 
-No environment variables are required in this stage. The contact form key arrives in Stage 5.
+## Environment
+
+Copy `.env.example` to `.env` when a form key exists.
+
+| Variable               | Purpose                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_WEB3FORMS_KEY` | Public Web3Forms access key. Empty means `/contact` shows the email and GitHub fallback and hides the form. |
+
+The key is baked in at build time and is meant to be public. The endpoint, field name, and honeypot live in `src/lib/contact.ts`. Point `endpoint` at `https://formspree.io/f/…` later if the form moves to Formspree. The honeypot field is `botcheck`.
 
 ## Deploy
 
@@ -135,4 +143,4 @@ Not deployed from this stage. When you are ready: import the repository in Verce
 - Stage 5: Contact form (Web3Forms/Formspree via env var, mailto fallback, honeypot)
 - Stage 6: SEO (Open Graph, sitemap, JSON-LD), Lighthouse 95+ and accessibility polish
 
-Work, Analysis, About, and CV are live. Contact still uses the 404 page until Stage 5. PLCDP is not listed: there are no screens yet. The CV print stylesheet is `@media print` in `src/styles/global.css` (A4, no header or footer, link URLs after each link). Production is [https://miksik.vercel.app](https://miksik.vercel.app).
+Work, Analysis, About, CV, and Contact are live. PLCDP is not listed: there are no screens yet. The CV print stylesheet is `@media print` in `src/styles/global.css` (A4, no header or footer, link URLs after each link). Production is [https://miksik.vercel.app](https://miksik.vercel.app). Set `PUBLIC_WEB3FORMS_KEY` in the Vercel project when the form should replace the email fallback.

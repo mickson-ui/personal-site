@@ -1,3 +1,4 @@
+import process from 'node:process';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
@@ -6,6 +7,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://miksik.vercel.app',
   output: 'static',
+  outDir: process.env.OUT_DIR ?? 'dist',
   vite: {
     plugins: [tailwindcss()],
   },

@@ -41,21 +41,6 @@ test('home renders, the skip link works, and axe is clean', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('primary nav routes that are not built yet use the 404 page', async ({ page }) => {
-  const errors = trackErrors(page);
-  for (const label of ['Contact']) {
-    await page.goto('/');
-    await page
-      .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: label, exact: true })
-      .click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'This page is not on the site',
-    );
-    expect(errors, label).toEqual([]);
-  }
-});
-
 test('unknown URLs render an accessible 404', async ({ page }) => {
   const errors = trackErrors(page);
   const response = await page.goto('/not-a-page');
