@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { analysisSchema, projectSchema } from './content/schema';
+import { analysisSchema, cvSchema, projectSchema } from './content/schema';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
@@ -12,4 +12,9 @@ const analysis = defineCollection({
   schema: analysisSchema,
 });
 
-export const collections = { projects, analysis };
+const cv = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/cv' }),
+  schema: cvSchema,
+});
+
+export const collections = { projects, analysis, cv };
