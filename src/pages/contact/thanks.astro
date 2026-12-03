@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+const description = 'The contact form accepted the message.';
+---
+
+<Base title="Message sent" description={description}>
+  <section class="shell pb-8 pt-10 md:pt-16">
+    <p class="eyebrow">Contact</p>
+    <h1 class="mt-4 max-w-[14ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4rem)] leading-[1.02]">
+      The message was sent
+    </h1>
+    <p class="mt-5 max-w-xl text-lg leading-relaxed">
+      This page opens after the form is accepted. I read messages at {site.email}.
+    </p>
+    <p class="mt-6">
+      <a class="text-link" href={`mailto:${site.email}`}>
+        {site.email}
+      </a>
+      <span aria-hidden="true"> · </span>
+      <a class="text-link" href={site.githubUrl}>
+        {site.githubLabel}
+      </a>
+    </p>
+  </section>
+</Base>

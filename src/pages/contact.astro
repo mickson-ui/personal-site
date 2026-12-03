@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import { contactForm, contactKey, isContactFormEnabled } from '../lib/contact';
+import { site } from '../lib/site';
+
+const key = contactKey();
+const enabled = isContactFormEnabled(key);
+const redirect = new URL(contactForm.redirectPath, Astro.site).href;
+const description =
+  'Write to Mickson Bonsu Bossman by email, or with the contact form when it is connected.';
+---
+
+<Base title="Contact" description={description}>
+  <section class="shell contact pb-8 pt-10 md:pt-16">
+    <p class="eyebrow">Contact</p>
+    <h1 class="mt-4 max-w-[12ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+      Write a note
+    </h1>
+    <p class="mt-5 max-w-xl text-lg leading-relaxed">
+      For a role, a project, or a question about the work. I read messages at {site.email}.
+    </p>
+
+    {enabled ? (
+      <form id="contact-form" class="contact-form" action={contactForm.endpoint} method="POST">
+        <input type="hidden" name={contactForm.keyField} value={key} />
+        <input type="hidden" name="redirect" value={redirect} />
+        <div class="honeypot">
+          <label for={contactForm.honeypot}>Leave this field blank</label>
+          <input
+            type="checkbox"
+            name={contactForm.honeypot}
+            id={contactForm.honeypot}
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            aria-describedby="name-error"
+          />
+          <p id="name-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            aria-describedby="email-error"
+          />
+          <p id="email-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required aria-describedby="message-error" />
+          <p id="message-error" class="field-error" hidden></p>
+        </div>
+
+        <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+        <button class="button button-primary mt-4" type="submit">
+          Send message
+        </button>
+      </form>
+    ) : (
+      <div class="contact-fallback">
+        <p>The form is not connected yet. Email is the way to write, and the work is on GitHub.</p>
+        <p class="mt-6 flex flex-wrap gap-3">
+          <a class="button button-primary" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+          <a class="button button-secondary" href={site.githubUrl}>
+            {site.githubLabel}
+          </a>
+        </p>
+      </div>
+    )}
+
+    {enabled && (
+      <p class="contact-direct">
+        Or write directly: <a href={`mailto:${site.email}`}>{site.email}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={site.githubUrl}>{site.githubLabel}</a>
+      </p>
+    )}
+  </section>
+</Base>
+
+<script>
+  import { validateContact, type ContactField } from '../lib/contact';
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  if (form) {
+    form.noValidate = true;
+    const status = document.querySelector<HTMLElement>('#contact-status');
+    const fields: ContactField[] = ['name', 'email', 'message'];
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const values = {
+        name: String(data.get('name') ?? ''),
+        email: String(data.get('email') ?? ''),
+        message: String(data.get('message') ?? ''),
+      };
+      const errors = validateContact(values);
+      let firstInvalid: HTMLElement | null = null;
+
+      for (const field of fields) {
+        const input = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${field}`);
+        const error = form.querySelector<HTMLElement>(`#${field}-error`);
+        if (!input || !error) continue;
+        const message = errors[field];
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        if (message) {
+          error.textContent = message;
+          error.hidden = false;
+          firstInvalid ??= input;
+        } else {
+          error.textContent = '';
+          error.hidden = true;
+        }
+      }
+
+      if (firstInvalid) {
+        if (status) status.textContent = 'The form needs a few fixes before it can be sent.';
+        firstInvalid.focus();
+        return;
+      }
+
+      if (status) status.textContent = 'Sending.';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(data.entries())),
+        });
+        const payload = (await response.json()) as { success?: boolean };
+        if (!response.ok || payload.success !== true) {
+          if (status) {
+            status.textContent =
+              'The message was not sent. Use the email address on this page instead.';
+          }
+          return;
+        }
+        form.reset();
+        for (const field of fields) {
+          form.querySelector(`#${field}`)?.setAttribute('aria-invalid', 'false');
+        }
+        if (status) status.textContent = 'The message was sent.';
+      } catch {
+        if (status) {
+          status.textContent =
+            'The message was not sent. Use the email address on this page instead.';
+        }
+      }
+    });
+  }
+</script>
