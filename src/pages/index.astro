@@ -1,134 +1,175 @@
 ---
-import { getImage, Picture } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import till from '../assets/boscofam/till-cart-cover.png';
-import ProjectRow from '../components/ProjectRow.astro';
-import ShotMap from '../components/ShotMap.astro';
+import Monogram from '../components/Monogram.astro';
+import SectionLabel from '../components/SectionLabel.astro';
 import Base from '../layouts/Base.astro';
+import { projectImage } from '../lib/assets';
 import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
-const heroSizes = '(min-width: 1160px) 1120px, calc(100vw - 2.5rem)';
-const heroWidths = [640, 800, 1280];
-const hero = await getImage({
-  src: till,
-  format: 'webp',
-  widths: heroWidths,
-  sizes: heroSizes,
-});
+const homeIds = ['boscofam-pos', 'readtoskill', 'library-kpi-dashboards'];
+const all = await getCollection('projects');
+const featured = homeIds
+  .map((id) => all.find((project) => project.id === id))
+  .filter((project) => project != null);
 
-const projects = (await getCollection('projects'))
-  .filter((project) => project.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function kind(disciplines: readonly string[]): string {
+  const names: Record<string, string> = {
+    design: 'Design',
+    build: 'Build',
+    analysis: 'Analysis',
+  };
+  return disciplines.map((item) => names[item] ?? item).join(' · ');
+}
 ---
 
 <Base title={site.title} description={site.description} jsonLd={personJsonLd(Astro.site)}>
-  <link
-    slot="head"
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href={hero.src}
-    imagesrcset={hero.srcSet.attribute}
-    imagesizes={heroSizes}
-    fetchpriority="high"
-  />
-  <section class="shell pb-2 pt-8 md:pt-14">
-    <div class="intro">
-      <div>
-        <p class="eyebrow">UX/UI designer · Frontend · Analysis</p>
-        <h1 class="mt-4 font-serif text-[clamp(2.5rem,1.15rem+4.2vw,4.5rem)] leading-[1.02] font-medium text-ink">
-          {site.name}
-        </h1>
-        <p class="mt-5 max-w-[38rem] text-lg leading-relaxed md:text-xl">{site.description}</p>
-        <p class="mt-4 max-w-[40rem] text-sm leading-relaxed text-muted md:text-[0.95rem]">
-          4+ years at Ghana Library Authority · Collaborations with Google and UNICEF · MSc Software
-          Engineering, Tomas Bata University in Zlín, 2023–25
-        </p>
-        <div class="mt-7 flex flex-wrap gap-3">
-          <a class="button button-primary" href="#selected-work">
-            See selected work
-          </a>
-          <a class="button button-secondary" href="/analysis">
-            Open the analysis desk
-          </a>
-        </div>
-      </div>
-      <div class="portrait">
-        <p class="initials" aria-hidden="true">
-          {site.mark}
-        </p>
-        <p class="portrait-note">Portrait · to come</p>
-      </div>
-    </div>
+  <section class="shell home-hero">
+    <SectionLabel index="01 / 05" label="— Home" />
+    <p class="hero-kicker">Mickson Bonsu Bossman · UX/UI designer · Frontend · Analysis</p>
+    <h1 class="hero-title">
+      <span class="hero-line">
+        <span>
+          <span class="hero-lead">I design and build</span> digital products,
+        </span>
+      </span>
+      <span class="hero-line">
+        <span>and I turn data into something people</span>
+      </span>
+      <span class="hero-line">
+        <span>can actually use.</span>
+      </span>
+    </h1>
+    <p class="hero-aside">— from library dashboards to a shop till.</p>
+    <p class="hero-meta">
+      4+ years at Ghana Library Authority · Collaborations with Google and UNICEF · MSc Software
+      Engineering, Tomas Bata University in Zlín, 2023–25
+    </p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="#selected-work">
+        See selected work
+      </a>
+      <a class="draw-link" href="/analysis">
+        <span>Open the analysis desk</span>
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    </p>
   </section>
 
-  <figure class="shell mt-12 md:mt-16">
-    <div class="hero-frame">
-      <Picture
-        src={till}
-        formats={['webp']}
-        widths={heroWidths}
-        sizes={heroSizes}
-        alt="boscofam-pos sale screen with products, an empty cart, and payment for a walk-in customer."
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-      />
-    </div>
-    <figcaption class="hero-caption">boscofam-pos · the live till</figcaption>
-  </figure>
-
-  <section class="shell mt-12 md:mt-16" aria-label="Now">
-    <hr class="rule" />
-    <div class="py-7 md:py-8">
-      <p class="eyebrow">Now</p>
-      <p class="mt-3 max-w-3xl text-lg leading-relaxed">
-        Building a live till for a family shop (boscofam-pos). Open to product design and frontend
-        roles.
-      </p>
-    </div>
+  <section class="shell now-strip" aria-label="Now">
+    <p>
+      <span class="section-index">Now</span>
+      Building a live till for a family shop (boscofam-pos). Open to product design and frontend
+      roles.
+    </p>
   </section>
 
-  <section class="shell" id="selected-work" aria-labelledby="selected-heading">
-    <div class="flex items-baseline justify-between gap-4 pt-2">
-      <h2 id="selected-heading" class="eyebrow">
-        02 · Selected work
-      </h2>
-      <a class="text-sm text-ink hover:text-rust" href="/work">
-        All work <span aria-hidden="true">→</span>
+  <section class="shell home-work" id="selected-work" aria-labelledby="selected-heading">
+    <div class="home-work-head">
+      <h2 id="selected-heading">Selected work</h2>
+      <a class="draw-link" href="/work">
+        <span>All work [{all.length}]</span>
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
       </a>
     </div>
-    <ul class="project-list">
-      {projects.map((project) => (
-        <ProjectRow project={project} />
-      ))}
+    <p class="text-muted">
+      {featured.length} of {all.length} projects. Each has its own page.
+    </p>
+    <ul class="home-cards">
+      {featured.map((project, index) => {
+        const image = project.data.image ? projectImage(project.data.image) : null;
+        return (
+          <li class="home-card">
+            <a class="card-media" href={`/work/${project.id}`} tabindex="-1" aria-hidden="true">
+              {image ? (
+                <Picture
+                  src={image}
+                  formats={['avif', 'webp']}
+                  widths={[480, 720]}
+                  sizes="(min-width: 900px) 30vw, 90vw"
+                  alt=""
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <Monogram label={project.data.monogram ?? project.data.title} />
+              )}
+            </a>
+            <p class="card-meta">
+              <span>
+                {pad(index + 1)} / {pad(featured.length)}
+              </span>
+              <span>
+                {kind(project.data.disciplines)}
+                {project.data.yearLabel ? ` · ${project.data.yearLabel}` : ''}
+              </span>
+            </p>
+            <h3>
+              <a href={`/work/${project.id}`}>{project.data.title}</a>
+            </h3>
+            <p>{project.data.listSummary ?? project.data.summary}</p>
+            <p>
+              <a class="draw-link" href={`/work/${project.id}`}>
+                <span>Read the case study</span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </p>
+          </li>
+        );
+      })}
     </ul>
   </section>
 
-  <section class="shell defer-offscreen mt-14 md:mt-20" aria-labelledby="desk-heading">
-    <hr class="rule" />
-    <div class="grid items-center gap-8 pt-8 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-12 md:pt-10">
-      <ShotMap />
+  <section class="shell home-about">
+    <p class="section-index">About</p>
+    <div class="home-about-grid">
       <div>
-        <p class="eyebrow">Analysis desk</p>
-        <h2
-          id="desk-heading"
-          class="mt-3 font-serif text-[1.7rem] leading-[1.15] text-ink md:text-[2rem]"
-        >
-          Charts first, then the question they answer.
-        </h2>
-        <p class="mt-4 max-w-prose leading-relaxed">
-          I use shot maps, pass networks and KPI dashboards to make match data and library data
-          readable. The chart on the left is an example for this layout, not a published match
-          report.
+        <h2>A designer who codes, and who works with data.</h2>
+        <p>
+          I am Ing. {site.name}, a UX/UI designer and frontend developer moving into junior data
+          analysis. From 2020 to 2025 I was a UX/UI designer at Ghana Library Authority.
         </p>
-        <p class="mt-5">
-          <a class="text-link" href="/analysis">
-            Open the analysis desk
+        <p class="home-about-links">
+          <a class="draw-link" href="/about">
+            <span>About me</span>
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+          <a class="draw-link" href="/cv">
+            <span>Read the CV</span>
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
           </a>
         </p>
       </div>
+      <figure class="home-portrait">
+        <p class="initials" aria-hidden="true">
+          {site.mark}
+        </p>
+        <figcaption>Portrait · to come</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="shell home-contact">
+    <SectionLabel index="05 / 05" label="— Contact" />
+    <div class="home-contact-row">
+      <h2>For a role, a project, or a question about the work.</h2>
+      <a class="button button-primary" href="/contact">
+        Write a note
+      </a>
     </div>
   </section>
 </Base>

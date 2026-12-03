@@ -1,41 +1,167 @@
 ---
+import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import ProjectRow from '../../components/ProjectRow.astro';
+import Monogram from '../../components/Monogram.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
+import { projectImage } from '../../lib/assets';
 import { sortByOrder, workFilters } from '../../lib/work';
 
 const projects = sortByOrder(await getCollection('projects'));
 const description =
   'Only work that exists. Design case studies from Ghana Library Authority, two platforms from the CV, and the products being built. Nothing here is a future concept.';
+
+const counts = {
+  all: projects.length,
+  design: projects.filter((project) => project.data.disciplines.includes('design')).length,
+  build: projects.filter((project) => project.data.disciplines.includes('build')).length,
+  analysis: projects.filter((project) => project.data.disciplines.includes('analysis')).length,
+};
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function kind(disciplines: readonly string[]): string {
+  const names: Record<string, string> = {
+    design: 'Design',
+    build: 'Build',
+    analysis: 'Analysis',
+  };
+  return disciplines.map((item) => names[item] ?? item).join(' + ') || '—';
+}
 ---
 
 <Base title="Work" description={description}>
   <section class="shell work pb-8 pt-10 md:pt-16">
-    <p class="eyebrow">Work</p>
-    <h1 class="mt-4 max-w-[14ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+    <SectionLabel index="02 / 05" label="— Work" />
+    <h1 class="mt-6 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
       Selected and archived work
     </h1>
     <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
 
-    <fieldset class="chips">
-      <legend class="sr-only">Filter projects</legend>
-      {workFilters.map((filter) => (
+    <div class="work-tools">
+      <fieldset class="chips">
+        <legend class="sr-only">Filter projects</legend>
+        {workFilters.map((filter) => (
+          <label class="chip">
+            <input
+              type="radio"
+              name="discipline"
+              id={`filter-${filter.id}`}
+              checked={filter.id === 'all'}
+            />
+            <span>
+              {filter.label} {counts[filter.id]}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset class="view-toggle">
+        <legend class="sr-only">View</legend>
+        <span class="view-label">View</span>
         <label class="chip">
-          <input
-            type="radio"
-            name="discipline"
-            id={`filter-${filter.id}`}
-            checked={filter.id === 'all'}
-          />
-          <span>{filter.label}</span>
+          <input type="radio" name="view" id="view-list" checked />
+          <span>List</span>
         </label>
-      ))}
-    </fieldset>
+        <label class="chip">
+          <input type="radio" name="view" id="view-grid" />
+          <span>Grid</span>
+        </label>
+      </fieldset>
+    </div>
 
-    <ul class="project-list">
-      {projects.map((project, index) => (
-        <ProjectRow project={project} variant="index" eager={index === 0} />
-      ))}
+    <div class="work-list">
+      <div class="work-list-head" aria-hidden="true">
+        <span>No.</span>
+        <span>Project</span>
+        <span>Tags</span>
+        <span>Year</span>
+        <span>Type</span>
+        <span></span>
+      </div>
+      <ul>
+        {projects.map((project, index) => {
+          const image = project.data.image ? projectImage(project.data.image) : null;
+          return (
+            <li data-disciplines={project.data.disciplines.join(' ')} data-preview>
+              <a href={`/work/${project.id}`}>
+                <span class="row-no">{pad(index + 1)}</span>
+                <span class="row-title">{project.data.title}</span>
+                <span class="row-tags">{project.data.tags.join(' · ')}</span>
+                <span class="row-year">{project.data.yearLabel ?? 'Year to confirm'}</span>
+                <span class="row-type">{kind(project.data.disciplines)}</span>
+                <span class="row-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+              <span class="row-preview" aria-hidden="true">
+                <span class="preview-media">
+                  {image ? (
+                    <Picture
+                      src={image}
+                      formats={['webp']}
+                      widths={[480]}
+                      sizes="256px"
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Monogram label={project.data.monogram ?? project.data.title} />
+                  )}
+                </span>
+                <span class="preview-caption">{project.data.title}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <ul class="work-grid">
+      {projects.map((project, index) => {
+        const image = project.data.image ? projectImage(project.data.image) : null;
+        return (
+          <li class="home-card" data-disciplines={project.data.disciplines.join(' ')}>
+            <a class="card-media" href={`/work/${project.id}`}>
+              {image ? (
+                <Picture
+                  src={image}
+                  formats={['avif', 'webp']}
+                  widths={[480, 720]}
+                  sizes="(min-width: 900px) 30vw, 90vw"
+                  alt=""
+                  loading="lazy"
+                />
+              ) : (
+                <Monogram label={project.data.monogram ?? project.data.title} />
+              )}
+              <span class="sr-only">{project.data.title}</span>
+            </a>
+            <p class="card-meta">
+              <span>
+                {pad(index + 1)} / {pad(projects.length)}
+              </span>
+              <span>
+                {kind(project.data.disciplines)}
+                {project.data.yearLabel ? ` · ${project.data.yearLabel}` : ''}
+              </span>
+            </p>
+            <h2>
+              <a href={`/work/${project.id}`}>{project.data.title}</a>
+            </h2>
+            <p>{project.data.listSummary ?? project.data.summary}</p>
+            <p>
+              <a class="draw-link" href={`/work/${project.id}`}>
+                <span>Read the case study</span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </p>
+          </li>
+        );
+      })}
     </ul>
   </section>
 </Base>

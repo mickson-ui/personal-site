@@ -2,6 +2,7 @@
 import plex400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import news500 from '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/v2.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site } from '../lib/site';
@@ -32,6 +33,22 @@ const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.
     <title>{documentTitle}</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) document.documentElement.classList.add('reduce');
+        else document.documentElement.classList.add('js');
+        let seen = false;
+        try {
+          seen = sessionStorage.getItem('intro-seen') === '1';
+        } catch {
+          seen = true;
+        }
+        if (!reduce && !seen) document.documentElement.classList.add('intro-run');
+      } catch {
+        /* The page stays readable if storage is blocked. */
+      }
+    </script>
     <slot name="head" />
     <link rel="preload" href={news500} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plex400} as="font" type="font/woff2" crossorigin />
@@ -60,5 +77,77 @@ const imageAlt = 'Mickson Bonsu Bossman. UX/UI designer, frontend, and analysis.
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      const root = document.documentElement;
+      const reduceMotion = root.classList.contains('reduce');
+      const pill = document.querySelector('[data-pill]');
+      const fills = document.querySelectorAll('.section-fill');
+      function onScroll() {
+        const y = window.scrollY || 0;
+        if (pill) pill.classList.toggle('is-on', y > 240);
+        if (!reduceMotion) {
+          const max = root.scrollHeight - window.innerHeight;
+          const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+          fills.forEach(function (fill) {
+            fill.style.transform = 'scaleX(' + progress + ')';
+          });
+        }
+      }
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      document.querySelectorAll('[data-preview]').forEach(function (row) {
+        row.addEventListener('pointermove', function () {
+          const preview = row.querySelector('.row-preview');
+          if (!preview) return;
+          const box = row.getBoundingClientRect();
+          const title = row.querySelector('.row-title');
+          const width = preview.offsetWidth || 256;
+          const titleRight = title
+            ? title.getBoundingClientRect().right - box.left + 16
+            : box.width * 0.42;
+          let left = titleRight;
+          const viewportLeft = Math.min(
+            window.innerWidth - width - 16,
+            Math.max(16, box.left + left),
+          );
+          left = Math.max(0, viewportLeft - box.left);
+          preview.style.left = left + 'px';
+        });
+      });
+
+      const ghost = document.querySelector('.ghost-word');
+      if (ghost && !reduceMotion && 'IntersectionObserver' in window) {
+        const watcher = new IntersectionObserver(
+          function (entries) {
+            if (
+              entries.some(function (entry) {
+                return entry.isIntersecting;
+              })
+            ) {
+              ghost.classList.add('is-in');
+            }
+          },
+          { threshold: 0.15 },
+        );
+        watcher.observe(ghost);
+      } else if (ghost) {
+        ghost.classList.add('is-in');
+      }
+
+      if (root.classList.contains('intro-run')) {
+        const finish = function () {
+          root.classList.remove('intro-run');
+          try {
+            sessionStorage.setItem('intro-seen', '1');
+          } catch {
+            /* Ignore private-mode storage. */
+          }
+        };
+        window.addEventListener('keydown', finish, { once: true });
+        window.addEventListener('pointerdown', finish, { once: true });
+        window.setTimeout(finish, 1800);
+      }
+    </script>
   </body>
 </html>

@@ -24,9 +24,9 @@ test('about introduces Mickson in the first person', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'A designer who codes, and who works with data',
   );
-  await expect(page.getByText('Ing. Mickson Bonsu Bossman')).toBeVisible();
+  await expect(page.getByText('Ing. Mickson Bonsu Bossman').first()).toBeVisible();
   await expect(page.getByText('Portrait · to come')).toBeVisible();
-  await expect(page.getByText('Ghana Library Authority')).toBeVisible();
+  await expect(page.getByText('Ghana Library Authority').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Read the CV' })).toHaveAttribute('href', '/cv');
   const text = await page.locator('main').innerText();
   expect(text).not.toMatch(/\b(he|she|they|him|her|his|them|their)\b/i);

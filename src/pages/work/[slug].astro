@@ -1,7 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import CaseScreens from '../../components/CaseScreens.astro';
+import Monogram from '../../components/Monogram.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
+import { projectImage } from '../../lib/assets';
+import { caseNarrative, splitCase } from '../../lib/case';
 import { articleJsonLd } from '../../lib/seo';
 import { adjacentByOrder, caseEyebrow, sortByOrder } from '../../lib/work';
 
@@ -17,10 +22,17 @@ if (!project || !slug) {
   throw new Error(`Missing case study for ${slug ?? 'unknown slug'}`);
 }
 
-const { previous, next } = adjacentByOrder(projects, project.id);
-const { Content } = await render(project);
+const { next } = adjacentByOrder(projects, project.id);
 const { title, lede, summary, facts, screens, screensLabel, screensNote, monogram } = project.data;
 const description = lede || summary;
+const narrative = caseNarrative(splitCase(project.body ?? ''));
+const chapters = [
+  narrative.challenge ? { id: 'challenge', label: 'Challenge', block: narrative.challenge } : null,
+  narrative.solution ? { id: 'solution', label: 'Solution', block: narrative.solution } : null,
+  screens.length > 0 ? { id: 'visuals', label: 'Visuals', block: null } : null,
+  narrative.outcome ? { id: 'outcome', label: 'Outcome', block: narrative.outcome } : null,
+].filter((chapter) => chapter != null);
+const nextImage = next?.data.image ? projectImage(next.data.image) : null;
 ---
 
 <Base
@@ -29,52 +41,90 @@ const description = lede || summary;
   ogType="article"
   jsonLd={articleJsonLd({ title, description, pathname: `/work/${slug}` }, Astro.site)}
 >
-  <article class="shell pb-4 pt-10 md:pt-16">
-    <p class="eyebrow">{caseEyebrow(project.data)}</p>
+  <article class="shell case-study pb-8 pt-10 md:pt-16">
+    <SectionLabel index="02 / 05" label="— Work" />
+    <p class="case-crumb">
+      <a href="/work">All work [{projects.length}]</a>
+      <span aria-hidden="true"> / </span>
+      <span>{title}</span>
+    </p>
     <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.6rem,1.2rem+4vw,4.5rem)] leading-[1.02]">
       {title}
     </h1>
-    <p class="mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">{lede}</p>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed">{lede}</p>
+    <p class="eyebrow mt-4">{caseEyebrow(project.data)}</p>
 
-    {facts.length > 0 && (
-      <dl class="fact-grid">
-        {facts.map((fact) => (
-          <div>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
-          </div>
+    <div class="case-layout">
+      <nav class="case-index" aria-label="On this page">
+        <a href="#role">01 Role</a>
+        {chapters.map((chapter, index) => (
+          <a href={`#${chapter.id}`}>
+            {String(index + 2).padStart(2, '0')} {chapter.label}
+          </a>
         ))}
-      </dl>
-    )}
+      </nav>
+      <div class="case-main">
+        <section id="role" aria-labelledby="role-title">
+          <h2 id="role-title">01 — Role</h2>
+          {facts.length > 0 ? (
+            <dl class="fact-grid">
+              {facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p>{project.data.role ?? 'Role to confirm'}</p>
+          )}
+        </section>
 
-    <div class="case-body">
-      <Content />
+        {chapters.map((chapter) =>
+          chapter.id === 'visuals' ? (
+            <section id="visuals" aria-labelledby="visuals-title">
+              <h2 id="visuals-title">Visuals</h2>
+              <CaseScreens
+                screens={screens}
+                label={screensLabel}
+                note={screensNote}
+                monogram={monogram ?? title}
+              />
+            </section>
+          ) : (
+            <section id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
+              <h2 id={`${chapter.id}-title`}>{chapter.label}</h2>
+              {chapter.block?.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </section>
+          ),
+        )}
+
+        {next && (
+          <section class="next-project">
+            <a href={`/work/${next.id}`}>
+              {nextImage ? (
+                <Picture
+                  src={nextImage}
+                  formats={['webp']}
+                  widths={[320]}
+                  sizes="160px"
+                  alt=""
+                  loading="lazy"
+                />
+              ) : (
+                <Monogram label={next.data.monogram ?? next.data.title} />
+              )}
+              <span>
+                <span class="eyebrow">{caseEyebrow(next.data)}</span>
+                <h2>Next project</h2>
+                <span class="pager-title">{next.data.title}</span>
+              </span>
+            </a>
+          </section>
+        )}
+      </div>
     </div>
-
-    <CaseScreens
-      screens={screens}
-      label={screensLabel}
-      note={screensNote}
-      monogram={monogram ?? title}
-    />
-
-    <nav class="case-pager" aria-label="Other projects">
-      {previous ? (
-        <a rel="prev" href={`/work/${previous.id}`}>
-          <span class="eyebrow">Previous</span>
-          <span class="pager-title">{previous.data.title}</span>
-        </a>
-      ) : (
-        <span></span>
-      )}
-      {next ? (
-        <a rel="next" href={`/work/${next.id}`}>
-          <span class="eyebrow">Next</span>
-          <span class="pager-title">{next.data.title}</span>
-        </a>
-      ) : (
-        <span></span>
-      )}
-    </nav>
   </article>
 </Base>

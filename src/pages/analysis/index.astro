@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Chart from '../../components/charts/Chart.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { analysisJsonLd } from '../../lib/seo';
 
@@ -30,11 +31,23 @@ const description =
   )}
 >
   <div class="shell pb-8 pt-10 md:pt-16">
-    <p class="eyebrow">Analysis desk</p>
-    <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
+    <SectionLabel index="03 / 05" label="— Analysis" />
+    <h1 class="mt-6 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
       Data, then the question it answers
     </h1>
     <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
+    <h2 class="study-count">Studies [{pieces.length}]</h2>
+    <ol class="study-index">
+      {pieces.map((piece, index) => (
+        <li>
+          <a href={`#${piece.entry.id}`}>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <span>{piece.entry.data.title}</span>
+            <span>{piece.entry.data.dataLabel === 'sample' ? 'Sample data' : 'Example data'}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
 
     {pieces.map(({ entry, Content }) => (
       <section class="analysis-section" id={entry.id} aria-labelledby={`${entry.id}-title`}>

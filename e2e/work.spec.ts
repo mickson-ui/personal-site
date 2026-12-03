@@ -50,7 +50,7 @@ test('the boscofam-pos case study renders and links to the next project', async 
   const errors = trackErrors(page);
   await page.goto('/work/boscofam-pos');
   await expect(page.getByRole('heading', { level: 1, name: 'boscofam-pos' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'The problem' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Challenge' })).toBeVisible();
   await expect(page.getByRole('img', { name: /sale screen/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /Next/ })).toHaveAttribute(
     'href',

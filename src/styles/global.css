@@ -1,7 +1,9 @@
+@import '@fontsource/newsreader/latin-300.css';
 @import '@fontsource/newsreader/latin-400.css';
 @import '@fontsource/newsreader/latin-500.css';
 @import '@fontsource/ibm-plex-sans/latin-400.css';
 @import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
 @import 'tailwindcss';
 
 /*
@@ -591,15 +593,21 @@
   outline-offset: 3px;
 }
 
-.work:has(#filter-design:checked) .project-list > li:not([data-disciplines~='design']) {
+.work:has(#filter-design:checked)
+  :is(.project-list, .work-list ul, .work-grid)
+  > li:not([data-disciplines~='design']) {
   display: none;
 }
 
-.work:has(#filter-build:checked) .project-list > li:not([data-disciplines~='build']) {
+.work:has(#filter-build:checked)
+  :is(.project-list, .work-list ul, .work-grid)
+  > li:not([data-disciplines~='build']) {
   display: none;
 }
 
-.work:has(#filter-analysis:checked) .project-list > li:not([data-disciplines~='analysis']) {
+.work:has(#filter-analysis:checked)
+  :is(.project-list, .work-list ul, .work-grid)
+  > li:not([data-disciplines~='analysis']) {
   display: none;
 }
 
