@@ -139,14 +139,43 @@ describe('project schema', () => {
 });
 
 describe('analysis schema', () => {
-  const notes = readCollection('analysis').map((entry) => analysisSchema.parse(entry.data));
+  const notes = readCollection('analysis').map((entry) => ({
+    ...entry,
+    data: analysisSchema.parse(entry.data),
+  }));
 
   it('accepts every analysis note', () => {
     expect(notes.length).toBeGreaterThan(0);
   });
 
-  it('uses only example or sample labels', () => {
-    expect(new Set(notes.map((note) => note.dataLabel))).toEqual(new Set(['example', 'sample']));
+  it('keeps example and sample notes in draft', () => {
+    const drafts = notes.filter((note) => note.data.draft);
+    expect(drafts.map((note) => note.name).sort()).toEqual([
+      'library-kpis.md',
+      'open-match-notebooks.md',
+      'shop-sales.md',
+      'shots-and-passes.md',
+    ]);
+    expect(new Set(drafts.map((note) => note.data.dataLabel))).toEqual(
+      new Set(['example', 'sample']),
+    );
+  });
+
+  it('publishes two studies in order, with charts on disk', () => {
+    const published = notes
+      .filter((note) => !note.data.draft)
+      .sort((a, b) => a.data.order - b.data.order);
+    expect(published.map((note) => note.name)).toEqual(['czech-league-xg.md', 'home-advantage.md']);
+    for (const note of published) {
+      expect(note.data.dataLabel).toBe('published');
+      expect(note.data.keyNumbers.length).toBeGreaterThanOrEqual(2);
+      expect(note.data.figures.filter((figure) => figure.hero)).toHaveLength(1);
+      expect(note.data.dateLabel).toBe('Dec 2026');
+      for (const figure of note.data.figures) {
+        expect(figure.caption).toMatch(/^Source:|Source: /);
+        expect(existsSync(path.join(root, 'src/assets', figure.src)), figure.src).toBe(true);
+      }
+    }
   });
 
   it('rejects a missing question', () => {
@@ -154,6 +183,37 @@ describe('analysis schema', () => {
       title: 'A chart',
       summary: 'Layout only.',
       dataLabel: 'example',
+      order: 1,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a published study with no hero chart', () => {
+    const result = analysisSchema.safeParse({
+      title: 'A study',
+      kicker: '01',
+      question: 'A question with enough detail to stand as one.',
+      summary: 'A one-line finding that is long enough.',
+      headline: 'A headline finding that is long enough to publish.',
+      method: 'A method.',
+      tools: 'Python',
+      dataNote: 'A named source.',
+      dataUrl: 'https://example.com/data',
+      codeUrl: 'https://example.com/code',
+      caveats: 'A small sample.',
+      dateLabel: 'Dec 2026',
+      dataLabel: 'published',
+      keyNumbers: [
+        { label: 'One', value: '1' },
+        { label: 'Two', value: '2' },
+      ],
+      figures: [
+        {
+          src: 'chart.png',
+          alt: 'A chart of the result.',
+          caption: 'The result. Source: example.',
+        },
+      ],
       order: 1,
     });
     expect(result.success).toBe(false);

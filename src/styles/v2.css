@@ -684,6 +684,145 @@ html.intro-run .hero-actions {
   }
 }
 
+.study-count {
+  margin: 2.75rem 0 0;
+  font-family: var(--font-plex);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.study-cards {
+  margin-top: 1rem;
+}
+
+.study-cards h3 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.study-cards h3 a:hover,
+.study-cards h3 a:focus-visible,
+.study-tease a:hover h3,
+.study-tease a:focus-visible h3 {
+  color: var(--rust);
+}
+
+.home-studies {
+  margin-top: 3.5rem;
+}
+
+.study-tease {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-tease a {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.study-tease h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.study-finding,
+.study-date,
+.study-tags {
+  color: var(--muted);
+}
+
+.study-date,
+.study-tags {
+  font-size: 0.85rem;
+}
+
+.finding-headline {
+  margin: 1.15rem 0 0;
+  max-width: 42rem;
+  font-family: var(--font-newsreader);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 0.9rem + 1.2vw, 1.85rem);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+
+.chart-stack {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.chart-figure {
+  margin: 0;
+}
+
+.chart-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.chart-figure figcaption {
+  margin: 0.55rem 0 0;
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.key-numbers dd {
+  font-family: var(--font-newsreader);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 768px) {
+  .key-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 800px) {
+  .study-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-tease a {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: baseline;
+  }
+
+  .chart-stack {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .chart-hero {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .roll-face span,
   .home-card,

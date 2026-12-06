@@ -51,7 +51,7 @@ describe('structured data', () => {
       expect.objectContaining({
         '@type': 'CreativeWork',
         name: 'Shop sales',
-        url: `${siteOrigin}/analysis#shop-sales`,
+        url: `${siteOrigin}/analysis/shop-sales`,
       }),
     ]);
     expect(JSON.stringify(data)).not.toMatch(privateFields);

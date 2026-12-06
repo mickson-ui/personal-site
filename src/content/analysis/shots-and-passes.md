@@ -11,6 +11,7 @@ charts:
   - xg-timeline
   - possession
 order: 1
+draft: true
 ---
 
 [Placeholder] Findings from a real, named match will replace this example. I will not invent a story for a sample chart.

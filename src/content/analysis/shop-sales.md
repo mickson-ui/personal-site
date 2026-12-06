@@ -9,6 +9,7 @@ charts:
   - daily-sales
   - category-sales
 order: 2
+draft: true
 ---
 
 [Placeholder] Real till totals will replace these bars after the shop test. No story is drawn from the sample.

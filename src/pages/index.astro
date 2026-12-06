@@ -4,12 +4,15 @@ import { getCollection } from 'astro:content';
 import Monogram from '../components/Monogram.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import Base from '../layouts/Base.astro';
+import { visibleAnalysis } from '../lib/analysis';
 import { projectImage } from '../lib/assets';
+import { joinTags } from '../lib/format';
 import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
 
 const homeIds = ['boscofam-pos', 'readtoskill', 'library-kpi-dashboards'];
 const all = await getCollection('projects');
+const studies = visibleAnalysis(await getCollection('analysis'));
 const featured = homeIds
   .map((id) => all.find((project) => project.id === id))
   .filter((project) => project != null);
@@ -127,6 +130,32 @@ function kind(disciplines: readonly string[]): string {
           </li>
         );
       })}
+    </ul>
+  </section>
+
+  <section class="shell home-studies" aria-labelledby="analysis-heading">
+    <div class="home-work-head">
+      <h2 id="analysis-heading">Analysis</h2>
+      <a class="draw-link" href="/analysis">
+        <span>All analysis [{studies.length}]</span>
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    </div>
+    <ul class="study-tease">
+      {studies.map((study) => (
+        <li>
+          <a href={`/analysis/${study.id}`}>
+            <span class="study-date">{study.data.dateLabel}</span>
+            <span class="study-copy">
+              <h3>{study.data.title}</h3>
+              <span class="study-finding">{study.data.summary}</span>
+            </span>
+            <span class="study-tags">{joinTags(study.data.tags)}</span>
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 

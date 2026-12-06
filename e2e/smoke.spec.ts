@@ -28,6 +28,7 @@ test('home renders, the skip link works, and axe is clean', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'github.com/mickson-ui' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'boscofam-pos' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Work [8]' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Analysis [2]' })).toBeVisible();
 
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
@@ -60,6 +61,9 @@ test('the menu opens on a phone and the page does not overflow', async ({ page }
   await menu.click();
   await expect(
     page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Work [8]' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Analysis [2]' }),
   ).toBeVisible();
 
   await page.setViewportSize({ width: 360, height: 800 });

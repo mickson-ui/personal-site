@@ -13,24 +13,100 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-test('the analysis desk labels its charts and stays accessible', async ({ page }) => {
+const hiddenTitles = [
+  'Shots, passing and an xG timeline',
+  'Shop sales – a week at the till',
+  'Exploring open match data in Python',
+  'Overdrive and public library KPI dashboards',
+];
+
+test('the analysis index lists the two published studies', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/analysis');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Data, then the question it answers',
   );
-  await expect(page.getByText('EXAMPLE DATA', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('SAMPLE DATA', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Studies [2]' })).toBeVisible();
+  await expect(page.locator('.nav-desktop .nav-count').nth(1)).toHaveText(' [2]');
+  await expect(page.locator('.nav-pill')).toContainText('Analysis [2]');
   await expect(
-    page.locator('figcaption').filter({ hasText: 'Not a published match report' }).first(),
+    page.getByRole('heading', { name: /Czech First League xG over\/under-performance/ }),
   ).toBeVisible();
-  await expect(page.getByRole('img', { name: /shot map/i })).toBeVisible();
-  await expect(page.getByRole('img', { name: /pass network/i })).toBeVisible();
-  await expect(page.getByRole('img', { name: /daily sales/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Is home advantage shrinking/ })).toBeVisible();
+  await expect(page.getByText('Python · pandas · matplotlib').first()).toBeVisible();
+  await expect(page.getByText('SQL · DuckDB · Python').first()).toBeVisible();
+  await expect(page.getByText('Dec 2026').first()).toBeVisible();
+  await expect(page.getByText('EXAMPLE DATA')).toHaveCount(0);
+  await expect(page.getByText('SAMPLE DATA')).toHaveCount(0);
+  for (const title of hiddenTitles) {
+    await expect(page.getByText(title)).toHaveCount(0);
+  }
 
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('the xG study comes first and opens its case study', async ({ page }) => {
+  await page.goto('/analysis');
+  const cards = page.locator('.study-cards h3');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('Czech First League');
+  await page.getByRole('link', { name: 'Read the study' }).first().click();
+  await expect(page).toHaveURL(/\/analysis\/czech-league-xg$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Czech First League');
+  await expect(page.getByText('16.83 expected points')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How I did it' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Caveats' })).toBeVisible();
+  await expect(page.getByText('361 goals vs 381.57 xG')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Code folder on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/mickson-ui/football-analysis/tree/main/czech-league-xg',
+  );
+  await expect(
+    page.getByRole('link', { name: 'xgEdge Czech First League table' }).first(),
+  ).toHaveAttribute('href', 'https://xg-edge.com/czech-first-league/table');
+
+  const charts = page.locator('.chart-figure');
+  await expect(charts).toHaveCount(4);
+  await expect(charts.first()).toHaveClass(/chart-hero/);
+  await expect(page.getByRole('img', { name: /points minus expected points/i })).toBeVisible();
+  const captions = page.locator('.chart-figure figcaption');
+  await expect(captions).toHaveCount(4);
+  for (const caption of await captions.allTextContents()) {
+    expect(caption).toContain('Source: xgEdge');
+  }
+});
+
+test('the home-advantage study credits football-data.co.uk', async ({ page }) => {
+  await page.goto('/analysis/home-advantage');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('home advantage');
+  await expect(page.getByText('44.90% home wins')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Code folder on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/mickson-ui/football-analysis/tree/main/home-advantage',
+  );
+  await expect(page.locator('.chart-figure')).toHaveCount(3);
+  const captions = await page.locator('.chart-figure figcaption').allTextContents();
+  expect(captions.length).toBe(3);
+  for (const caption of captions) {
+    expect(caption).toContain('Source: football-data.co.uk');
+  }
+});
+
+test('draft analysis notes are not routed', async ({ page }) => {
+  const response = await page.goto('/analysis/shots-and-passes');
+  expect(response?.status()).toBe(404);
+});
+
+test('home teasers follow the published studies', async ({ page }) => {
+  await page.goto('/');
+  const tease = page.locator('.study-tease');
+  await expect(tease.getByRole('heading')).toHaveCount(2);
+  await expect(tease.getByRole('heading').first()).toContainText('Czech First League');
+  await expect(tease.getByText('Shop sales')).toHaveCount(0);
+  await tease.getByRole('link', { name: /Czech First League/ }).click();
+  await expect(page).toHaveURL(/\/analysis\/czech-league-xg$/);
 });
 
 test('home opens the analysis desk', async ({ page }) => {
@@ -42,11 +118,25 @@ test('home opens the analysis desk', async ({ page }) => {
   );
 });
 
-test('the analysis page does not overflow on a narrow screen', async ({ page }) => {
+test('the analysis pages do not overflow on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/analysis');
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  for (const path of ['/analysis', '/analysis/czech-league-xg']) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+});
+
+test('reduced motion leaves the study page still and readable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/analysis/czech-league-xg');
+  const behavior = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollBehavior,
   );
-  expect(overflow).toBeLessThanOrEqual(1);
+  expect(behavior).toBe('auto');
+  await expect(page.locator('html')).not.toHaveClass(/intro-run/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('img', { name: /points minus expected points/i })).toBeVisible();
 });

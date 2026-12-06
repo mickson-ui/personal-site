@@ -1,20 +1,14 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Chart from '../../components/charts/Chart.astro';
+import { getCollection } from 'astro:content';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
+import { visibleAnalysis } from '../../lib/analysis';
+import { joinTags } from '../../lib/format';
 import { analysisJsonLd } from '../../lib/seo';
 
-const entries = (await getCollection('analysis')).sort((a, b) => a.data.order - b.data.order);
-const pieces = await Promise.all(
-  entries.map(async (entry) => {
-    const { Content } = await render(entry);
-    return { entry, Content };
-  }),
-);
-
+const studies = visibleAnalysis(await getCollection('analysis'));
 const description =
-  'KPI dashboards designed for the Ghana Library Authority, and example charts built on sample data. Anything that is not from a named, published source is labelled example data or sample data.';
+  'Two finished football studies from named sources. Czech First League chances against results in 2026/27, and home advantage in Europe’s top five leagues from 2016/17 to 2026/27.';
 ---
 
 <Base
@@ -22,7 +16,7 @@ const description =
   description={description}
   jsonLd={analysisJsonLd(
     { description },
-    pieces.map(({ entry }) => ({
+    studies.map((entry) => ({
       id: entry.id,
       title: entry.data.title,
       description: entry.data.summary,
@@ -36,56 +30,28 @@ const description =
       Data, then the question it answers
     </h1>
     <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
-    <h2 class="study-count">Studies [{pieces.length}]</h2>
-    <ol class="study-index">
-      {pieces.map((piece, index) => (
-        <li>
-          <a href={`#${piece.entry.id}`}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <span>{piece.entry.data.title}</span>
-            <span>{piece.entry.data.dataLabel === 'sample' ? 'Sample data' : 'Example data'}</span>
-          </a>
+    <h2 class="study-count">Studies [{studies.length}]</h2>
+    <ul class="home-cards study-cards">
+      {studies.map((entry) => (
+        <li class="home-card">
+          <h3>
+            <a href={`/analysis/${entry.id}`}>{entry.data.title}</a>
+          </h3>
+          <p>{entry.data.summary}</p>
+          <p class="card-meta">
+            <span>{joinTags(entry.data.tags)}</span>
+            <span>{entry.data.dateLabel}</span>
+          </p>
+          <p>
+            <a class="draw-link" href={`/analysis/${entry.id}`}>
+              <span>Read the study</span>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </p>
         </li>
       ))}
-    </ol>
-
-    {pieces.map(({ entry, Content }) => (
-      <section class="analysis-section" id={entry.id} aria-labelledby={`${entry.id}-title`}>
-        <p class="eyebrow">{entry.data.kicker}</p>
-        <h2
-          id={`${entry.id}-title`}
-          class="mt-3 font-serif text-[1.8rem] leading-tight md:text-[2.1rem]"
-        >
-          {entry.data.title}
-        </h2>
-        <dl class="analysis-facts">
-          <div>
-            <dt>Question</dt>
-            <dd>{entry.data.question}</dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>{entry.data.summary}</dd>
-          </div>
-          {entry.data.method && (
-            <div>
-              <dt>Method</dt>
-              <dd>{entry.data.method}</dd>
-            </div>
-          )}
-        </dl>
-        {entry.data.charts.length > 0 && (
-          <div class="chart-grid">
-            {entry.data.charts.map((chartId) => (
-              <Chart id={chartId} uid={`${entry.id}-${chartId}`} />
-            ))}
-          </div>
-        )}
-        <div class="analysis-finding">
-          <p class="eyebrow">Finding</p>
-          <Content />
-        </div>
-      </section>
-    ))}
+    </ul>
   </div>
 </Base>
