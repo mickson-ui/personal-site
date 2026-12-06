@@ -8,6 +8,8 @@ const pages = [
   'http://127.0.0.1:4321/work',
   'http://127.0.0.1:4321/work/boscofam-pos',
   'http://127.0.0.1:4321/analysis',
+  'http://127.0.0.1:4321/analysis/czech-league-xg',
+  'http://127.0.0.1:4321/analysis/home-advantage',
   'http://127.0.0.1:4321/',
 ];
 

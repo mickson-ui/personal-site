@@ -1,0 +1,33 @@
+---
+import { Picture } from 'astro:assets';
+import { projectImage } from '../lib/assets';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption: string;
+  hero?: boolean;
+}
+
+const { src, alt, caption, hero = false } = Astro.props;
+const image = projectImage(src);
+---
+
+<figure class:list={['chart-figure', { 'chart-hero': hero }]}>
+  <Picture
+    src={image}
+    formats={['avif', 'webp']}
+    widths={hero ? [640, 960, 1280] : [480, 768, 960]}
+    sizes={
+      hero
+        ? '(min-width: 800px) 900px, calc(100vw - 2.5rem)'
+        : '(min-width: 800px) 440px, calc(100vw - 2.5rem)'
+    }
+    alt={alt}
+    quality={82}
+    loading={hero ? 'eager' : 'lazy'}
+    fetchpriority={hero ? 'high' : 'low'}
+    decoding="async"
+  />
+  <figcaption>{caption}</figcaption>
+</figure>

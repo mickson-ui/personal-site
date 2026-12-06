@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -7,11 +7,20 @@ const projects = readdirSync('src/content/projects')
   .map((name) => `/work/${name.replace(/\.md$/, '')}`)
   .sort();
 
+const studies = readdirSync('src/content/analysis')
+  .filter((name) => name.endsWith('.md'))
+  .filter(
+    (name) => !/^draft:\s*true\s*$/m.test(readFileSync(`src/content/analysis/${name}`, 'utf8')),
+  )
+  .map((name) => `/analysis/${name.replace(/\.md$/, '')}`)
+  .sort();
+
 const routes = [
   '/',
   '/work',
   ...projects,
   '/analysis',
+  ...studies,
   '/about',
   '/cv',
   '/contact',

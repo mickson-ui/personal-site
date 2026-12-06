@@ -100,25 +100,11 @@ The filter chips on `/work` are radio buttons. They show and hide projects with 
 
 ## How to add an analysis note
 
-Create `src/content/analysis/your-slug.md`:
+A finished study is a Markdown file and a page at `/analysis/your-slug`. Create `src/content/analysis/your-slug.md` with `dataLabel: published`, a headline finding, two to four key numbers, the charts under `src/assets/`, and `draft: false`. Set `draft: true` to keep a note in the repo without listing it, routing it, adding it to the sitemap, counting it in the nav, or teasing it on the home page.
 
-```md
----
-title: The chart’s name
-kicker: 05 · Example data · A short label
-question: The question the chart is there to answer.
-summary: Where the numbers came from, in one or two sentences.
-dataLabel: example
-charts: []
-order: 5
----
+`dataLabel` is `published` for a finished study, or `example` / `sample` for a note that is not ready. Example and sample notes stay `draft: true`. Their `charts` ids (`shot-map`, `pass-network`, `xg-timeline`, `possession`, `daily-sales`, `category-sales`, `library-tiles`) draw the sample layouts in `src/data/sample-charts.ts`. Do not add a finding that treats those numbers as a real result.
 
-What a reader should know. If it is not a published dataset, say so.
-```
-
-`dataLabel` is `example` or `sample`. `charts` is a list of ids the page can draw (`shot-map`, `pass-network`, `xg-timeline`, `possession`, `daily-sales`, `category-sales`, `library-tiles`). The numbers live in `src/data/sample-charts.ts` and are sample values for the layout. The page is one desk: each note is a section, because the design is one page rather than a separate article per chart.
-
-Anything that is not from a named, published source stays labelled example data or sample data. Do not add a finding that treats those numbers as a real result.
+`figures` is a list of `{ src, alt, caption, hero }`. `src` is a path under `src/assets/`. One figure has `hero: true`. Captions name the source.
 
 ## Contact details
 
@@ -148,4 +134,4 @@ Not deployed from this stage. When you are ready: import the repository in Verce
 
 Work, Analysis, About, CV, and Contact are live. PLCDP is not listed: there are no screens yet. The CV print stylesheet is `@media print` in `src/styles/global.css` (A4, no header or footer, link URLs after each link). Production is [https://miksik.vercel.app](https://miksik.vercel.app). Set `PUBLIC_WEB3FORMS_KEY` in the Vercel project when the form should replace the email fallback.
 
-The canonical origin is `https://miksik.vercel.app`. Every page sets its own title and description, a canonical URL, and Open Graph and Twitter card tags that point at `/og.png`. `robots.txt` allows crawling and points at `sitemap-index.xml`. Home and About carry a Person record (`jobTitle` is Junior Data Analyst, `sameAs` is the GitHub profile, and the email is included). Case studies are Articles. The analysis desk is a CollectionPage of CreativeWork notes. None of that data includes a phone number or a street address.
+The canonical origin is `https://miksik.vercel.app`. Every page sets its own title and description, a canonical URL, and Open Graph and Twitter card tags that point at `/og.png`. `robots.txt` allows crawling and points at `sitemap-index.xml`. Home and About carry a Person record (`jobTitle` is Junior Data Analyst, `sameAs` is the GitHub profile, and the email is included). Work case studies and published analysis studies are Articles. The analysis index is a CollectionPage of those studies. Draft analysis notes are not routed, so they stay out of the sitemap. None of that data includes a phone number or a street address.

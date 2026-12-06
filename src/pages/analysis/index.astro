@@ -1,20 +1,64 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Chart from '../../components/charts/Chart.astro';
+import { getCollection } from 'astro:content';
+import AnalysisCard from '../../components/analysis/AnalysisCard.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
+import { visibleAnalysis } from '../../lib/analysis';
+import {
+  analysisEmptyCopy,
+  analysisIntro,
+  analysisMetaDescription,
+} from '../../data/analysis-charts';
 import { analysisJsonLd } from '../../lib/seo';
 
-const entries = (await getCollection('analysis')).sort((a, b) => a.data.order - b.data.order);
-const pieces = await Promise.all(
-  entries.map(async (entry) => {
-    const { Content } = await render(entry);
-    return { entry, Content };
-  }),
-);
+const description = analysisMetaDescription;
 
-const description =
-  'KPI dashboards designed for the Ghana Library Authority, and example charts built on sample data. Anything that is not from a named, published source is labelled example data or sample data.';
+const studies = visibleAnalysis(await getCollection('analysis'));
+
+const cards = [
+  {
+    id: 'czech-league-xg',
+    study: 'Study 01',
+    meta: 'Dec 2026 · Source: xgEdge',
+    title: 'Czech First League xG over/under-performance, 2026/27',
+    statA: '+14.17',
+    statACaption: 'Mladá Boleslav: points above xPts (31 vs 16.83)',
+    statATone: 'positive' as const,
+    statB: '~13th',
+    statBCaption: 'Where their xPts would rank them. Actual: 3rd',
+    finding:
+      'Plzeň are the opposite: 6th on 24 points but 2nd on xPts (29.52). Slavia Praha top both tables and still beat their xG by 3.91.',
+    tags: 'Python · pandas · matplotlib',
+    chart: 'points' as const,
+    chartTitle: 'Points minus expected points (xPts), 2026/27',
+    chartNote: 'Bars to the right: more points than their chances were worth. To the left: fewer.',
+    source: 'Source: xgEdge · 16 matches per team, to 4 Dec 2026',
+  },
+  {
+    id: 'home-advantage',
+    study: 'Study 02',
+    meta: 'Dec 2026 · Source: football-data.co.uk',
+    title: "Is home advantage shrinking? Europe's top 5 leagues, 2016/17 to 2026/27",
+    statA: '−2.71 pp',
+    statACaption: 'Home win rate, 2016–19 vs 2021–26 (46.24% → 43.53%)',
+    statATone: 'negative' as const,
+    statB: '0.390',
+    statBCaption: 'Home minus away points per game, 2026/27 to date (avg 0.392)',
+    finding:
+      'Home advantage stepped down after COVID, but 2026/27 looks like a normal recent season.',
+    tags: 'SQL · DuckDB · Python',
+    chart: 'line' as const,
+    chartTitle: 'Home minus away points per game, top-5 leagues pooled',
+    chartNote: 'Shaded: 2020/21, played in empty stadiums. Hollow point: season still in progress.',
+    source: 'Source: football-data.co.uk · 18,545 matches, 2026/27 to 3 Dec',
+  },
+];
+
+const visibleCards = studies.map((entry) => {
+  const card = cards.find((item) => item.id === entry.id);
+  if (!card) throw new Error(`No analysis card for ${entry.id}`);
+  return card;
+});
 ---
 
 <Base
@@ -22,70 +66,54 @@ const description =
   description={description}
   jsonLd={analysisJsonLd(
     { description },
-    pieces.map(({ entry }) => ({
-      id: entry.id,
-      title: entry.data.title,
-      description: entry.data.summary,
+    visibleCards.map((card) => ({
+      id: card.id,
+      title: card.title,
+      description: card.finding,
     })),
     Astro.site,
   )}
 >
-  <div class="shell pb-8 pt-10 md:pt-16">
+  <div class="shell analysis-page pb-8 pt-10 md:pt-16">
     <SectionLabel index="03 / 05" label="— Analysis" />
-    <h1 class="mt-6 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
-      Data, then the question it answers
-    </h1>
-    <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
-    <h2 class="study-count">Studies [{pieces.length}]</h2>
-    <ol class="study-index">
-      {pieces.map((piece, index) => (
-        <li>
-          <a href={`#${piece.entry.id}`}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <span>{piece.entry.data.title}</span>
-            <span>{piece.entry.data.dataLabel === 'sample' ? 'Sample data' : 'Example data'}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-
-    {pieces.map(({ entry, Content }) => (
-      <section class="analysis-section" id={entry.id} aria-labelledby={`${entry.id}-title`}>
-        <p class="eyebrow">{entry.data.kicker}</p>
-        <h2
-          id={`${entry.id}-title`}
-          class="mt-3 font-serif text-[1.8rem] leading-tight md:text-[2.1rem]"
-        >
-          {entry.data.title}
-        </h2>
-        <dl class="analysis-facts">
-          <div>
-            <dt>Question</dt>
-            <dd>{entry.data.question}</dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>{entry.data.summary}</dd>
-          </div>
-          {entry.data.method && (
-            <div>
-              <dt>Method</dt>
-              <dd>{entry.data.method}</dd>
-            </div>
-          )}
-        </dl>
-        {entry.data.charts.length > 0 && (
-          <div class="chart-grid">
-            {entry.data.charts.map((chartId) => (
-              <Chart id={chartId} uid={`${entry.id}-${chartId}`} />
-            ))}
-          </div>
-        )}
-        <div class="analysis-finding">
-          <p class="eyebrow">Finding</p>
-          <Content />
-        </div>
-      </section>
-    ))}
+    <h1 class="analysis-title">Data, then the question it answers</h1>
+    <p class="analysis-intro">{analysisIntro}</p>
+    <p class="analysis-count">Studies [{visibleCards.length}]</p>
+    <div class="analysis-rule"></div>
+    {visibleCards.length === 0 ? (
+      <div class="analysis-empty">
+        <h2>{analysisEmptyCopy.heading}</h2>
+        <p>{analysisEmptyCopy.line}</p>
+        <a class="analysis-read" href="/work">
+          <span>See my work</span>
+          <span class="analysis-arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    ) : (
+      <div class="analysis-list">
+        {visibleCards.map((card) => (
+          <AnalysisCard
+            href={`/analysis/${card.id}`}
+            uid={card.id}
+            study={card.study}
+            meta={card.meta}
+            title={card.title}
+            statA={card.statA}
+            statACaption={card.statACaption}
+            statATone={card.statATone}
+            statB={card.statB}
+            statBCaption={card.statBCaption}
+            finding={card.finding}
+            tags={card.tags}
+            chart={card.chart}
+            chartTitle={card.chartTitle}
+            chartNote={card.chartNote}
+            source={card.source}
+          />
+        ))}
+      </div>
+    )}
   </div>
 </Base>

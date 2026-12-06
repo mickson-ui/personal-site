@@ -8,6 +8,7 @@ dataLabel: example
 charts:
   - library-tiles
 order: 4
+draft: true
 ---
 
 The dashboards were designed for stakeholders at Ghana Library Authority. [Placeholder] I will add a measured result only when I have a figure I can stand behind.

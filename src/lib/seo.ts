@@ -35,6 +35,7 @@ export type ArticleInput = {
   title: string;
   description: string;
   pathname: string;
+  datePublished?: string;
 };
 
 export function articleJsonLd(work: ArticleInput, origin?: string | URL) {
@@ -47,6 +48,7 @@ export function articleJsonLd(work: ArticleInput, origin?: string | URL) {
     url,
     mainEntityOfPage: url,
     image: siteUrl(ogImagePath, origin),
+    ...(work.datePublished ? { datePublished: work.datePublished } : {}),
     author: {
       '@type': 'Person',
       name: site.name,
@@ -77,7 +79,7 @@ export function analysisJsonLd(
       '@type': 'CreativeWork',
       name: piece.title,
       description: piece.description,
-      url: `${url}#${piece.id}`,
+      url: siteUrl(`/analysis/${piece.id}`, origin),
       author: {
         '@type': 'Person',
         name: site.name,

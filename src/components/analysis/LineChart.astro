@@ -1,0 +1,164 @@
+---
+import {
+  homeMinusAway,
+  lineChartDesc,
+  lineDesktop,
+  linePhone,
+  lineX,
+  lineY,
+  tenSeasonAverage,
+  type LineGeometry,
+} from '../../data/analysis-charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const yTicks = [0, 0.2, 0.4, 0.6];
+
+function pathOf(geo: LineGeometry): string {
+  return homeMinusAway
+    .map(
+      (point, index) =>
+        `${index === 0 ? 'M' : 'L'} ${lineX(index, geo)} ${lineY(point.value, geo)}`,
+    )
+    .join(' ');
+}
+
+const views = [lineDesktop, linePhone];
+---
+
+{views.map((geo) => {
+  const emptyIndex = homeMinusAway.findIndex((point) => point.empty);
+  const step = geo.plotW / (homeMinusAway.length - 1);
+  const bandX = lineX(emptyIndex, geo) - step / 2;
+  const avgY = lineY(tenSeasonAverage, geo);
+  const plotBottom = geo.top + geo.plotH;
+  return (
+    <svg
+      class:list={['analysis-svg', `analysis-svg-${geo.id}`]}
+      width={geo.width}
+      height={geo.height}
+      viewBox={`0 0 ${geo.width} ${geo.height}`}
+      role="img"
+      aria-labelledby={`${uid}-${geo.id}-title ${uid}-${geo.id}-desc`}
+    >
+      <title id={`${uid}-${geo.id}-title`}>
+          Home minus away points per game, top-5 leagues pooled
+        </title>
+      <desc id={`${uid}-${geo.id}-desc`}>{lineChartDesc}</desc>
+      <rect x={bandX} y={geo.top} width={step} height={geo.plotH} fill="var(--rust-50)" />
+      {yTicks.map((tick) => (
+        <g>
+          {tick > 0 && (
+            <line
+              x1={geo.left}
+              x2={geo.left + geo.plotW}
+              y1={lineY(tick, geo)}
+              y2={lineY(tick, geo)}
+              stroke="var(--paper-200)"
+              stroke-width="1"
+            />
+          )}
+          <text
+            x={geo.left - 6}
+            y={lineY(tick, geo)}
+            text-anchor="end"
+            dominant-baseline="middle"
+            class="chart-axis"
+          >
+            {tick.toFixed(1)}
+          </text>
+        </g>
+      ))}
+      <line
+        x1={geo.left}
+        x2={geo.left + geo.plotW}
+        y1={plotBottom}
+        y2={plotBottom}
+        stroke="var(--ink-500)"
+        stroke-width="1"
+      />
+      <line
+        x1={geo.left}
+        x2={geo.left + geo.plotW}
+        y1={avgY}
+        y2={avgY}
+        stroke="var(--ink-500)"
+        stroke-width="1.5"
+        stroke-dasharray="4 4"
+      />
+      <text x={geo.left + 4} y={avgY + 14} class="chart-axis">
+        {geo.avgLabel}
+      </text>
+      <path
+        d={pathOf(geo)}
+        fill="none"
+        stroke="var(--ink)"
+        stroke-width={geo.stroke}
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+      {homeMinusAway.map((point, index) => {
+        const cx = lineX(index, geo);
+        const cy = lineY(point.value, geo);
+        const showLabel = geo.labelEvery || index % 2 === 0;
+        return (
+          <g>
+            {point.empty ? (
+              <circle cx={cx} cy={cy} r={geo.emptyDot / 2} fill="var(--rust)" />
+            ) : point.open ? (
+              <circle
+                cx={cx}
+                cy={cy}
+                r={geo.dot / 2}
+                fill="var(--paper)"
+                stroke="var(--ink)"
+                stroke-width="2"
+              />
+            ) : (
+              <circle cx={cx} cy={cy} r={geo.dot / 2} fill="var(--ink)" />
+            )}
+            {showLabel && (
+              <text
+                x={cx}
+                y={plotBottom + 16}
+                text-anchor="middle"
+                class:list={['chart-axis', { 'chart-axis-rust': point.empty }]}
+              >
+                {point.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <text
+        x={lineX(emptyIndex, geo) + 12}
+        y={lineY(homeMinusAway[emptyIndex]!.value, geo) - 8}
+        text-anchor="start"
+        class="chart-callout-rust"
+      >
+        {geo.emptyLabel}
+      </text>
+      {geo.emptyNote && (
+        <text
+          x={lineX(emptyIndex, geo) + 12}
+          y={lineY(homeMinusAway[emptyIndex]!.value, geo) + 8}
+          text-anchor="start"
+          class="chart-axis"
+        >
+          {geo.emptyNote}
+        </text>
+      )}
+      <text
+        x={lineX(homeMinusAway.length - 1, geo)}
+        y={lineY(homeMinusAway[homeMinusAway.length - 1]!.value, geo) - 12}
+        text-anchor="end"
+        class="chart-callout"
+      >
+        {geo.latestLabel}
+      </text>
+    </svg>
+  );
+})}

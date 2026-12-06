@@ -1,0 +1,221 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import ChartFigure from '../../components/ChartFigure.astro';
+import Chart from '../../components/charts/Chart.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import Base from '../../layouts/Base.astro';
+import { visibleAnalysis } from '../../lib/analysis';
+import { projectImage } from '../../lib/assets';
+import { joinTags } from '../../lib/format';
+import { articleJsonLd } from '../../lib/seo';
+import { adjacentByOrder } from '../../lib/work';
+
+export async function getStaticPaths() {
+  const studies = visibleAnalysis(await getCollection('analysis'));
+  return studies.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+const { slug } = Astro.params;
+const studies = visibleAnalysis(await getCollection('analysis'));
+const entry = studies.find((item) => item.id === slug);
+if (!entry || !slug) {
+  throw new Error(`Missing analysis for ${slug ?? 'unknown slug'}`);
+}
+
+const { next, previous } = adjacentByOrder(studies, entry.id);
+const following = next ?? previous;
+const { title, question, summary, method, tools, dataNote, caveats } = entry.data;
+const headline = entry.data.headline ?? summary;
+const description = summary;
+const hasFindings = Boolean(entry.body?.trim());
+const { Content } = await render(entry);
+const hero = entry.data.figures.find((figure) => figure.hero) ?? entry.data.figures[0];
+const rest = hero ? entry.data.figures.filter((figure) => figure !== hero) : [];
+const sections = [
+  entry.data.keyNumbers.length > 0 ? { id: 'numbers', label: 'Key numbers' } : null,
+  entry.data.figures.length > 0 || entry.data.charts.length > 0
+    ? { id: 'charts', label: 'Charts' }
+    : null,
+  hasFindings ? { id: 'findings', label: 'Findings' } : null,
+  { id: 'method', label: 'How I did it' },
+  caveats ? { id: 'caveats', label: 'Caveats' } : null,
+].filter((section): section is { id: string; label: string } => section != null);
+const meta = [joinTags(entry.data.tags), entry.data.dateLabel].filter(Boolean).join(' · ');
+const followingHero =
+  following?.data.figures.find((figure) => figure.hero) ?? following?.data.figures[0];
+const followingImage = followingHero ? projectImage(followingHero.src) : null;
+---
+
+<Base
+  title={title}
+  description={description}
+  ogType="article"
+  jsonLd={articleJsonLd(
+    {
+      title,
+      description,
+      pathname: `/analysis/${slug}`,
+      datePublished: entry.data.datePublished,
+    },
+    Astro.site,
+  )}
+>
+  <article class="shell case-study pb-8 pt-10 md:pt-16">
+    <SectionLabel index="03 / 05" label="— Analysis" />
+    <p class="case-crumb">
+      <a href="/analysis">All analysis [{studies.length}]</a>
+      <span aria-hidden="true"> / </span>
+      <span>{title}</span>
+    </p>
+    <h1 class="mt-4 max-w-[22ch] font-serif text-[clamp(2.2rem,1rem+3vw,3.75rem)] leading-[1.05]">
+      {title}
+    </h1>
+    <p class="finding-headline">{headline}</p>
+    {meta && <p class="eyebrow mt-4">{meta}</p>}
+
+    <div class="case-layout">
+      <nav class="case-index" aria-label="On this page">
+        {sections.map((section, index) => (
+          <a href={`#${section.id}`}>
+            {String(index + 1).padStart(2, '0')} {section.label}
+          </a>
+        ))}
+      </nav>
+      <div class="case-main">
+        {entry.data.keyNumbers.length > 0 && (
+          <section id="numbers" aria-labelledby="numbers-title">
+            <h2 id="numbers-title">Key numbers</h2>
+            <dl class="fact-grid key-numbers">
+              {entry.data.keyNumbers.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {(hero || entry.data.charts.length > 0) && (
+          <section id="charts" aria-labelledby="charts-title">
+            <h2 id="charts-title">Charts</h2>
+            {hero ? (
+              <div class="chart-stack">
+                <ChartFigure {...hero} hero />
+                {rest.map((figure) => (
+                  <ChartFigure {...figure} />
+                ))}
+              </div>
+            ) : (
+              <div class="chart-grid">
+                {entry.data.charts.map((chartId) => (
+                  <Chart id={chartId} uid={`${entry.id}-${chartId}`} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {hasFindings && (
+          <section id="findings" aria-labelledby="findings-title">
+            <h2 id="findings-title">Findings</h2>
+            <div class="analysis-finding">
+              <Content />
+            </div>
+          </section>
+        )}
+
+        <section id="method" aria-labelledby="method-title">
+          <h2 id="method-title">How I did it</h2>
+          <dl class="analysis-facts">
+            <div>
+              <dt>Question</dt>
+              <dd>{question}</dd>
+            </div>
+            <div>
+              <dt>Data</dt>
+              <dd>
+                {dataNote ?? summary}
+                {entry.data.dataUrl && (
+                  <>
+                    {' '}
+                    <a href={entry.data.dataUrl}>{entry.data.dataLink ?? entry.data.dataUrl}</a>
+                  </>
+                )}
+              </dd>
+            </div>
+            {tools && (
+              <div>
+                <dt>Tools</dt>
+                <dd>{tools}</dd>
+              </div>
+            )}
+            {method && (
+              <div>
+                <dt>Method</dt>
+                <dd>{method}</dd>
+              </div>
+            )}
+          </dl>
+          {(entry.data.codeUrl || entry.data.dataUrl) && (
+            <p class="source-links">
+              {entry.data.codeUrl && (
+                <a class="draw-link" href={entry.data.codeUrl}>
+                  <span>Code folder on GitHub</span>
+                  <span class="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              )}
+              {entry.data.dataUrl && (
+                <a class="draw-link" href={entry.data.dataUrl}>
+                  <span>{entry.data.dataLink ?? 'Data source'}</span>
+                  <span class="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              )}
+            </p>
+          )}
+        </section>
+
+        {caveats && (
+          <section id="caveats" aria-labelledby="caveats-title">
+            <h2 id="caveats-title">Caveats</h2>
+            <p>{caveats}</p>
+          </section>
+        )}
+      </div>
+    </div>
+
+    {following && (
+      <section class="next-study" aria-labelledby="next-study-title">
+        <h2 id="next-study-title">Next study</h2>
+        <a class="next-study-card" href={`/analysis/${following.id}`}>
+          {followingImage && (
+            <span class="next-study-media">
+              <Picture
+                src={followingImage}
+                formats={['avif', 'webp']}
+                widths={[160, 320]}
+                sizes="76px"
+                alt=""
+                quality={75}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+          )}
+          <span class="next-study-copy">
+            <span class="eyebrow">{following.data.dateLabel}</span>
+            <span class="pager-title">{following.data.title}</span>
+          </span>
+          <span class="next-study-go" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </section>
+    )}
+  </article>
+</Base>

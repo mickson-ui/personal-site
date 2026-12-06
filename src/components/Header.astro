@@ -1,11 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import { visibleAnalysis } from '../lib/analysis';
 import { primaryNav, navLabel } from '../lib/nav';
 import { site } from '../lib/site';
 
 const items = primaryNav(
   (await getCollection('projects')).length,
-  (await getCollection('analysis')).length,
+  visibleAnalysis(await getCollection('analysis')).length,
 );
 
 function normalize(value: string): string {

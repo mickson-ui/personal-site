@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const projects = readdirSync('src/content/projects')
@@ -6,11 +6,20 @@ const projects = readdirSync('src/content/projects')
   .map((name) => `/work/${name.replace(/\.md$/, '')}`)
   .sort();
 
+const studies = readdirSync('src/content/analysis')
+  .filter((name) => name.endsWith('.md'))
+  .filter(
+    (name) => !/^draft:\s*true\s*$/m.test(readFileSync(`src/content/analysis/${name}`, 'utf8')),
+  )
+  .map((name) => `/analysis/${name.replace(/\.md$/, '')}`)
+  .sort();
+
 const routes = [
   '/',
   '/work',
   ...projects,
   '/analysis',
+  ...studies,
   '/about',
   '/cv',
   '/contact',
@@ -67,16 +76,30 @@ test('a case study publishes an article', async ({ page }) => {
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
 });
 
-test('the analysis desk publishes a creative work for each note', async ({ page }) => {
+test('the analysis desk publishes a creative work for each visible study', async ({ page }) => {
   await page.goto('/analysis');
   const data = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
   );
   expect(data['@type']).toBe('CollectionPage');
-  expect(data.hasPart.length).toBeGreaterThan(0);
+  expect(data.hasPart).toHaveLength(2);
   expect(data.hasPart.every((part: { '@type': string }) => part['@type'] === 'CreativeWork')).toBe(
     true,
   );
+  expect(data.hasPart[0].url).toBe('https://miksik.vercel.app/analysis/czech-league-xg');
+  expect(JSON.stringify(data)).not.toMatch(/shots-and-passes|shop-sales|library-kpis/);
+});
+
+test('an analysis study publishes an article', async ({ page }) => {
+  await page.goto('/analysis/czech-league-xg');
+  const data = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
+  );
+  expect(data['@type']).toBe('Article');
+  expect(data.headline).toContain('Czech First League');
+  expect(data.url).toBe('https://miksik.vercel.app/analysis/czech-league-xg');
+  expect(data.datePublished).toBe('2026-12');
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
 });
 
 test('robots.txt points at the sitemap', async ({ page }) => {
@@ -90,8 +113,25 @@ test('robots.txt points at the sitemap', async ({ page }) => {
   expect(locs?.length).toBeGreaterThan(0);
   const childPath = new URL(locs![0]!).pathname;
   const child = await (await page.request.get(childPath)).text();
-  for (const path of ['/work', '/work/boscofam-pos', '/analysis', '/about', '/cv', '/contact']) {
+  for (const path of [
+    '/work',
+    '/work/boscofam-pos',
+    '/analysis',
+    '/analysis/czech-league-xg',
+    '/analysis/home-advantage',
+    '/about',
+    '/cv',
+    '/contact',
+  ]) {
     expect(child).toContain(`<loc>https://miksik.vercel.app${path}</loc>`);
+  }
+  for (const path of [
+    '/analysis/shots-and-passes',
+    '/analysis/shop-sales',
+    '/analysis/open-match-notebooks',
+    '/analysis/library-kpis',
+  ]) {
+    expect(child).not.toContain(`<loc>https://miksik.vercel.app${path}</loc>`);
   }
   expect(child).toContain('<loc>https://miksik.vercel.app/</loc>');
 });
