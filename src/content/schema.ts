@@ -108,6 +108,9 @@ export const analysisSchema = z
       .string()
       .regex(/^\d{4}-\d{2}(-\d{2})?$/)
       .optional(),
+    /** One figure for the index card, for example +14.17. */
+    stat: z.string().min(1).optional(),
+    statLabel: z.string().min(1).optional(),
     tags: z.array(z.string().min(1)).default([]),
     keyNumbers: z.array(factSchema).max(4).default([]),
     dataLabel: z.enum(['example', 'sample', 'published']),
@@ -155,6 +158,8 @@ export const analysisSchema = z
       'codeUrl',
       'caveats',
       'dateLabel',
+      'stat',
+      'statLabel',
     ] as const) {
       if (!value[field]) {
         ctx.addIssue({

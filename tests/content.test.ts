@@ -171,6 +171,8 @@ describe('analysis schema', () => {
       expect(note.data.keyNumbers.length).toBeGreaterThanOrEqual(2);
       expect(note.data.figures.filter((figure) => figure.hero)).toHaveLength(1);
       expect(note.data.dateLabel).toBe('Dec 2026');
+      expect(note.data.stat).toBeTruthy();
+      expect(note.data.statLabel).toBeTruthy();
       for (const figure of note.data.figures) {
         expect(figure.caption).toMatch(/^Source:|Source: /);
         expect(existsSync(path.join(root, 'src/assets', figure.src)), figure.src).toBe(true);

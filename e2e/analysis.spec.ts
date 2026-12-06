@@ -33,9 +33,15 @@ test('the analysis index lists the two published studies', async ({ page }) => {
     page.getByRole('heading', { name: /Czech First League xG over\/under-performance/ }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: /Is home advantage shrinking/ })).toBeVisible();
-  await expect(page.getByText('Python · pandas · matplotlib').first()).toBeVisible();
-  await expect(page.getByText('SQL · DuckDB · Python').first()).toBeVisible();
+  await expect(page.getByText('+14.17')).toBeVisible();
+  await expect(page.getByText('Mladá Boleslav points above xPts')).toBeVisible();
+  await expect(page.getByText('−2.71 pts')).toBeVisible();
+  await expect(page.getByText('home win rate, post- vs pre-COVID')).toBeVisible();
+  await expect(page.locator('.study-feature-lead').getByText('matplotlib')).toBeVisible();
+  await expect(page.locator('.study-feature').nth(1).getByText('DuckDB')).toBeVisible();
   await expect(page.getByText('Dec 2026').first()).toBeVisible();
+  await expect(page.locator('.study-feature').first().getByRole('link')).toHaveCount(1);
+  await expect(page.locator('.study-feature-lead .study-media')).toBeVisible();
   await expect(page.getByText('EXAMPLE DATA')).toHaveCount(0);
   await expect(page.getByText('SAMPLE DATA')).toHaveCount(0);
   for (const title of hiddenTitles) {
@@ -49,10 +55,10 @@ test('the analysis index lists the two published studies', async ({ page }) => {
 
 test('the xG study comes first and opens its case study', async ({ page }) => {
   await page.goto('/analysis');
-  const cards = page.locator('.study-cards h3');
+  const cards = page.locator('.study-feature h3');
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText('Czech First League');
-  await page.getByRole('link', { name: 'Read the study' }).first().click();
+  await page.locator('.study-feature-lead .study-feature-link').click();
   await expect(page).toHaveURL(/\/analysis\/czech-league-xg$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Czech First League');
   await expect(page.getByText('16.83 expected points')).toBeVisible();
@@ -76,6 +82,14 @@ test('the xG study comes first and opens its case study', async ({ page }) => {
   for (const caption of await captions.allTextContents()) {
     expect(caption).toContain('Source: xgEdge');
   }
+
+  const nextCard = page.locator('.next-study-card');
+  await expect(page.locator('#caveats img')).toHaveCount(0);
+  await expect(nextCard).toHaveAttribute('href', '/analysis/home-advantage');
+  await expect(nextCard).toContainText('Is home advantage shrinking?');
+  const thumb = await nextCard.locator('img').boundingBox();
+  expect(thumb?.width ?? 999).toBeLessThan(120);
+  expect(thumb?.height ?? 999).toBeLessThan(120);
 });
 
 test('the home-advantage study credits football-data.co.uk', async ({ page }) => {

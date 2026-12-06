@@ -1,9 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { visibleAnalysis } from '../../lib/analysis';
-import { joinTags } from '../../lib/format';
+import { projectImage } from '../../lib/assets';
 import { analysisJsonLd } from '../../lib/seo';
 
 const studies = visibleAnalysis(await getCollection('analysis'));
@@ -31,27 +32,67 @@ const description =
     </h1>
     <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
     <h2 class="study-count">Studies [{studies.length}]</h2>
-    <ul class="home-cards study-cards">
-      {studies.map((entry) => (
-        <li class="home-card">
-          <h3>
-            <a href={`/analysis/${entry.id}`}>{entry.data.title}</a>
-          </h3>
-          <p>{entry.data.summary}</p>
-          <p class="card-meta">
-            <span>{joinTags(entry.data.tags)}</span>
-            <span>{entry.data.dateLabel}</span>
-          </p>
-          <p>
-            <a class="draw-link" href={`/analysis/${entry.id}`}>
-              <span>Read the study</span>
-              <span class="arrow" aria-hidden="true">
-                →
+    <ul class="study-board">
+      {studies.map((entry, index) => {
+        const hero = entry.data.figures.find((figure) => figure.hero) ?? entry.data.figures[0];
+        const image = hero ? projectImage(hero.src) : null;
+        const lead = index === 0;
+        return (
+          <li class:list={['study-feature', { 'study-feature-lead': lead }]}>
+            <a class="study-feature-link" href={`/analysis/${entry.id}`}>
+              {image && (
+                <span class="study-media">
+                  <Picture
+                    src={image}
+                    formats={['avif', 'webp']}
+                    widths={lead ? [640, 960, 1280] : [480, 720]}
+                    sizes={
+                      lead
+                        ? '(min-width: 900px) 42vw, calc(100vw - 2.5rem)'
+                        : '(min-width: 900px) 26vw, calc(100vw - 2.5rem)'
+                    }
+                    alt=""
+                    quality={82}
+                    loading={lead ? 'eager' : 'lazy'}
+                    fetchpriority={lead ? 'high' : 'low'}
+                    decoding="async"
+                  />
+                </span>
+              )}
+              <span class="study-body">
+                {entry.data.stat && (
+                  <span class="study-stat">
+                    <span class="study-stat-value">{entry.data.stat}</span>
+                    <span class="study-stat-label">{entry.data.statLabel}</span>
+                  </span>
+                )}
+                <h3>{entry.data.title}</h3>
+                <p class="study-dek">{entry.data.summary}</p>
+                <span class="study-foot">
+                  <span class="study-chips">
+                    {entry.data.tags.map((tag) => (
+                      <span class="study-chip">{tag}</span>
+                    ))}
+                  </span>
+                  <span class="study-foot-end">
+                    {entry.data.datePublished ? (
+                      <time datetime={entry.data.datePublished}>{entry.data.dateLabel}</time>
+                    ) : (
+                      <span>{entry.data.dateLabel}</span>
+                    )}
+                    <span class="study-read">
+                      Read the study
+                      <span class="arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </span>
+                  </span>
+                </span>
               </span>
             </a>
-          </p>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   </div>
 </Base>

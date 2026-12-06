@@ -12,6 +12,8 @@ dataLink: football-data.co.uk
 codeUrl: https://github.com/mickson-ui/football-analysis/tree/main/home-advantage
 caveats: 99–141 matches per league so far; five leagues tested at once; a fall in home advantage doesn't prove a cause.
 dateLabel: Dec 2026
+stat: '−2.71 pts'
+statLabel: home win rate, post- vs pre-COVID
 datePublished: '2026-12'
 tags:
   - SQL

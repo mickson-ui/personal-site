@@ -12,6 +12,8 @@ dataLink: xgEdge Czech First League table
 codeUrl: https://github.com/mickson-ui/football-analysis/tree/main/czech-league-xg
 caveats: Small sample (16 matches); league-wide 361 goals vs 381.57 xG, so this provider's xG runs high for the league; another provider (predictstats) gives somewhat different xG. Treat gaps as flags, not verdicts.
 dateLabel: Dec 2026
+stat: '+14.17'
+statLabel: Mladá Boleslav points above xPts
 datePublished: '2026-12'
 tags:
   - Python

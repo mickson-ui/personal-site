@@ -23,7 +23,8 @@ if (!entry || !slug) {
   throw new Error(`Missing analysis for ${slug ?? 'unknown slug'}`);
 }
 
-const { next } = adjacentByOrder(studies, entry.id);
+const { next, previous } = adjacentByOrder(studies, entry.id);
+const following = next ?? previous;
 const { title, question, summary, method, tools, dataNote, caveats } = entry.data;
 const headline = entry.data.headline ?? summary;
 const description = summary;
@@ -41,8 +42,9 @@ const sections = [
   caveats ? { id: 'caveats', label: 'Caveats' } : null,
 ].filter((section): section is { id: string; label: string } => section != null);
 const meta = [joinTags(entry.data.tags), entry.data.dateLabel].filter(Boolean).join(' · ');
-const nextHero = next?.data.figures.find((figure) => figure.hero) ?? next?.data.figures[0];
-const nextImage = nextHero ? projectImage(nextHero.src) : null;
+const followingHero =
+  following?.data.figures.find((figure) => figure.hero) ?? following?.data.figures[0];
+const followingImage = followingHero ? projectImage(followingHero.src) : null;
 ---
 
 <Base
@@ -184,29 +186,36 @@ const nextImage = nextHero ? projectImage(nextHero.src) : null;
             <p>{caveats}</p>
           </section>
         )}
-
-        {next && (
-          <section class="next-project">
-            <a href={`/analysis/${next.id}`}>
-              {nextImage ? (
-                <Picture
-                  src={nextImage}
-                  formats={['webp']}
-                  widths={[320]}
-                  sizes="160px"
-                  alt=""
-                  loading="lazy"
-                />
-              ) : null}
-              <span>
-                <span class="eyebrow">{next.data.dateLabel}</span>
-                <h2>Next study</h2>
-                <span class="pager-title">{next.data.title}</span>
-              </span>
-            </a>
-          </section>
-        )}
       </div>
     </div>
+
+    {following && (
+      <section class="next-study" aria-labelledby="next-study-title">
+        <h2 id="next-study-title">Next study</h2>
+        <a class="next-study-card" href={`/analysis/${following.id}`}>
+          {followingImage && (
+            <span class="next-study-media">
+              <Picture
+                src={followingImage}
+                formats={['avif', 'webp']}
+                widths={[160, 320]}
+                sizes="76px"
+                alt=""
+                quality={75}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+          )}
+          <span class="next-study-copy">
+            <span class="eyebrow">{following.data.dateLabel}</span>
+            <span class="pager-title">{following.data.title}</span>
+          </span>
+          <span class="next-study-go" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </section>
+    )}
   </article>
 </Base>
