@@ -1,0 +1,110 @@
+---
+import { homeMinusAway, pointsMinusXpts, formatSigned } from '../../data/analysis-charts';
+import LineChart from './LineChart.astro';
+import PointsChart from './PointsChart.astro';
+
+interface Props {
+  href: string;
+  study: string;
+  meta: string;
+  title: string;
+  statA: string;
+  statACaption: string;
+  statATone: 'positive' | 'negative';
+  statB: string;
+  statBCaption: string;
+  finding: string;
+  tags: string;
+  chart: 'points' | 'line';
+  chartTitle: string;
+  chartNote: string;
+  source: string;
+  uid: string;
+}
+
+const props = Astro.props;
+---
+
+<article class="analysis-card">
+  <div class="analysis-head">
+    <p class="analysis-meta">
+      <span class="analysis-study">{props.study}</span>
+      <span>{props.meta}</span>
+    </p>
+    <h2>
+      <a href={props.href}>{props.title}</a>
+    </h2>
+  </div>
+  <div class="analysis-stats">
+    <p class="analysis-stat">
+      <span class:list={['analysis-stat-value', `is-${props.statATone}`]}>
+        {props.statA.endsWith(' pp') ? (
+          <>
+            {props.statA.slice(0, -2)}
+            <abbr title="percentage points">pp</abbr>
+          </>
+        ) : (
+          props.statA
+        )}
+      </span>
+      <span class="analysis-stat-caption">{props.statACaption}</span>
+    </p>
+    <p class="analysis-stat">
+      <span class="analysis-stat-value">{props.statB}</span>
+      <span class="analysis-stat-caption">{props.statBCaption}</span>
+    </p>
+  </div>
+  <p class="analysis-finding">{props.finding}</p>
+  <p class="analysis-tags">{props.tags}</p>
+  <p class="analysis-read" aria-hidden="true">
+    <span>Read the study</span>
+    <span class="analysis-arrow">→</span>
+  </p>
+  <figure class="analysis-chart">
+    <figcaption>
+      <p class="analysis-chart-title">{props.chartTitle}</p>
+      <p class="analysis-chart-note">{props.chartNote}</p>
+      <div class="analysis-chart-slot">
+        {props.chart === 'points' ? <PointsChart uid={props.uid} /> : <LineChart uid={props.uid} />}
+      </div>
+      <p class="analysis-chart-source">{props.source}</p>
+      {props.chart === 'points' ? (
+        <table class="sr-only">
+          <caption>Points minus expected points for each Czech First League team</caption>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Points minus xPts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pointsMinusXpts.map((row) => (
+              <tr>
+                <th scope="row">{row.team}</th>
+                <td>{formatSigned(row.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <table class="sr-only">
+          <caption>Home minus away points per game, top five leagues pooled</caption>
+          <thead>
+            <tr>
+              <th scope="col">Season</th>
+              <th scope="col">Home minus away points per game</th>
+            </tr>
+          </thead>
+          <tbody>
+            {homeMinusAway.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td>{row.value.toFixed(3)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </figcaption>
+  </figure>
+</article>

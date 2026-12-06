@@ -1073,6 +1073,460 @@ html.intro-run .hero-actions {
   }
 }
 
+.analysis-page {
+  --analysis-pad: 32px;
+}
+
+.analysis-title {
+  margin: 1.25rem 0 0;
+  max-width: 16ch;
+  font-family: var(--font-newsreader);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.03em;
+}
+
+.analysis-intro {
+  max-width: 42rem;
+  margin: 1.25rem 0 0;
+  line-height: 1.55;
+}
+
+.analysis-count {
+  margin: 2.5rem 0 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.analysis-rule {
+  height: 1px;
+  margin-top: 0.85rem;
+  background: var(--ink);
+}
+
+.analysis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: calc(100% + 64px);
+  margin-top: 0;
+  margin-left: -32px;
+}
+
+.analysis-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  column-gap: 64px;
+  row-gap: 24px;
+  padding: 32px;
+  border-radius: 12px;
+  background: transparent;
+  transition:
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.analysis-card + .analysis-card::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  right: 32px;
+  left: 32px;
+  height: 1px;
+  background: var(--paper-200);
+}
+
+.analysis-head {
+  display: grid;
+  gap: 12px;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.analysis-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.analysis-study {
+  color: var(--rust);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.analysis-card h2 {
+  margin: 0;
+  font-size: clamp(28px, 2.2vw + 12px, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.analysis-card h2 a {
+  color: inherit;
+}
+
+.analysis-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+
+.analysis-stats,
+.analysis-finding,
+.analysis-tags {
+  position: relative;
+  z-index: 2;
+  user-select: text;
+}
+
+.analysis-read,
+.analysis-chart {
+  position: relative;
+  z-index: 0;
+}
+
+.analysis-stats {
+  display: flex;
+  gap: 24px;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+}
+
+.analysis-stat {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.analysis-stat-value {
+  display: block;
+  font-family: var(--font-newsreader);
+  font-size: clamp(40px, 1vw + 34px, 48px);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.analysis-stat-value.is-positive {
+  color: var(--data-positive);
+}
+
+.analysis-stat-value.is-negative {
+  color: var(--data-negative);
+}
+
+.analysis-stat-caption {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-700);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.analysis-finding {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0;
+  color: var(--ink-700);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.analysis-tags {
+  grid-column: 1;
+  grid-row: 4;
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.analysis-read {
+  display: inline-flex;
+  grid-column: 1;
+  grid-row: 5;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--rust);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.analysis-arrow {
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.analysis-chart {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  align-self: start;
+  margin: 0;
+}
+
+.analysis-chart figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.analysis-chart-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.analysis-chart-note,
+.analysis-chart-source {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.analysis-chart-source {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.analysis-chart-slot {
+  container-type: inline-size;
+}
+
+.analysis-svg {
+  display: block;
+  max-width: none;
+}
+
+.analysis-svg-desktop {
+  display: none;
+}
+
+.analysis-svg text {
+  font-family: var(--font-plex);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+
+.chart-label,
+.chart-value {
+  fill: var(--ink-700);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.analysis-svg-phone .chart-label,
+.analysis-svg-phone .chart-value,
+.analysis-svg-phone .chart-axis,
+.analysis-svg-phone .chart-callout,
+.analysis-svg-phone .chart-callout-rust {
+  font-size: 12px;
+}
+
+.chart-label-strong,
+.chart-callout {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.chart-note-label {
+  fill: var(--ink-700);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chart-axis,
+.chart-caption {
+  fill: var(--ink-500);
+  font-size: 12px;
+}
+
+.analysis-svg-desktop .chart-axis,
+.analysis-svg-desktop .chart-label,
+.analysis-svg-desktop .chart-value {
+  font-size: 13px;
+}
+
+.chart-axis-rust,
+.chart-callout-rust {
+  fill: var(--rust);
+  font-weight: 500;
+}
+
+.analysis-empty {
+  margin-top: 2rem;
+}
+
+.analysis-empty h2 {
+  margin: 0;
+  font-size: clamp(28px, 2.2vw + 12px, 36px);
+}
+
+.analysis-empty p {
+  margin: 0.75rem 0 0;
+  color: var(--ink-700);
+}
+
+.analysis-empty .analysis-read {
+  margin-top: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .analysis-card:hover {
+    background: var(--paper-100);
+  }
+
+  .analysis-card:hover h2 a {
+    color: var(--rust);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .analysis-card:hover .analysis-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.analysis-card:has(a:focus-visible) {
+  background: var(--paper-100);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.analysis-card:has(a:focus-visible) h2 a {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.analysis-card a:focus-visible {
+  outline: none;
+}
+
+.analysis-card:has(a:focus-visible) .analysis-arrow {
+  transform: translateX(4px);
+}
+
+@container (min-width: 656px) {
+  .analysis-svg-desktop {
+    display: block;
+  }
+
+  .analysis-svg-phone {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .analysis-title {
+    font-size: 72px;
+    line-height: 1.02;
+  }
+}
+
+@media (max-width: 1023px) {
+  .analysis-page.shell {
+    width: min(var(--page), calc(100% - 24px));
+  }
+
+  .analysis-list {
+    gap: 24px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .analysis-card {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+    padding: 12px;
+  }
+
+  .analysis-head,
+  .analysis-stats,
+  .analysis-finding,
+  .analysis-tags,
+  .analysis-read,
+  .analysis-chart {
+    grid-column: 1;
+  }
+
+  .analysis-head {
+    grid-row: 1;
+  }
+
+  .analysis-stats {
+    grid-row: 2;
+  }
+
+  .analysis-chart {
+    grid-row: 3;
+  }
+
+  .analysis-finding {
+    grid-row: 4;
+  }
+
+  .analysis-tags {
+    grid-row: 5;
+  }
+
+  .analysis-read {
+    grid-row: 6;
+  }
+
+  .analysis-chart figcaption {
+    gap: 8px;
+  }
+
+  .analysis-chart-title {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .analysis-chart-note {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .analysis-chart-source {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .analysis-stat-caption {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .analysis-card + .analysis-card::before {
+    right: 12px;
+    left: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .roll-face span,
   .home-card,
@@ -1084,6 +1538,7 @@ html.intro-run .hero-actions {
   .next-study-card,
   .next-study-media img,
   .next-study-go,
+  .analysis-arrow,
   .nav-pill,
   .ghost-word,
   .row-preview {
@@ -1111,7 +1566,9 @@ html.intro-run .hero-actions {
   .next-study-card:hover .next-study-media img,
   .next-study-card:focus-visible .next-study-media img,
   .next-study-card:hover .next-study-go,
-  .next-study-card:focus-visible .next-study-go {
+  .next-study-card:focus-visible .next-study-go,
+  .analysis-card:hover .analysis-arrow,
+  .analysis-card:has(a:focus-visible) .analysis-arrow {
     transform: none;
   }
 

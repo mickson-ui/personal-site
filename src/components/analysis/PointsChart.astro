@@ -1,0 +1,89 @@
+---
+import {
+  drawPoints,
+  pointsChartDesc,
+  pointsDesktop,
+  pointsMinusXpts,
+  pointsPhone,
+  type BarGeometry,
+} from '../../data/analysis-charts';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+
+const views: { geo: BarGeometry; bars: ReturnType<typeof drawPoints> }[] = [
+  pointsDesktop,
+  pointsPhone,
+].map((geo) => ({ geo, bars: drawPoints(geo) }));
+---
+
+{views.map(({ geo, bars }) => (
+  <svg
+    class:list={['analysis-svg', `analysis-svg-${geo.id}`]}
+    width={geo.width}
+    height={geo.height}
+    viewBox={`0 0 ${geo.width} ${geo.height}`}
+    role="img"
+    aria-labelledby={`${uid}-${geo.id}-title ${uid}-${geo.id}-desc`}
+  >
+    <title id={`${uid}-${geo.id}-title`}>Points minus expected points (xPts), 2026/27</title>
+    <desc id={`${uid}-${geo.id}-desc`}>{pointsChartDesc}</desc>
+    <line
+      x1={bars.zero}
+      x2={bars.zero}
+      y1="0"
+      y2={geo.row * pointsMinusXpts.length}
+      stroke="var(--ink)"
+      stroke-width="1"
+    />
+    {bars.bars.map((bar) => (
+      <g>
+        <text
+          x={bar.labelX}
+          y={bar.midY}
+          text-anchor="end"
+          dominant-baseline="middle"
+          class:list={['chart-label', { 'chart-label-strong': bar.highlight }]}
+        >
+          {bar.team}
+        </text>
+        <rect
+          x={bar.x}
+          y={bar.y}
+          width={Math.max(bar.width, 0.5)}
+          height={bar.height}
+          fill={bar.positive ? 'var(--data-positive)' : 'var(--data-negative)'}
+        />
+        <text
+          x={bar.valueX}
+          y={bar.midY}
+          text-anchor={bar.valueAnchor}
+          dominant-baseline="middle"
+          class:list={['chart-value', { 'chart-label-strong': bar.highlight }]}
+        >
+          {bar.label}
+        </text>
+        {bar.annotation && (
+          <text
+            x={bar.positive ? bars.zero - 8 : bars.zero + 8}
+            y={bar.midY}
+            text-anchor={bar.positive ? 'end' : 'start'}
+            dominant-baseline="middle"
+            class="chart-note-label"
+          >
+            {bar.annotation}
+          </text>
+        )}
+      </g>
+    ))}
+    <text x={bars.zero - 8} y={geo.height - 8} text-anchor="end" class="chart-caption">
+      {geo.fewer}
+    </text>
+    <text x={bars.zero + 8} y={geo.height - 8} text-anchor="start" class="chart-caption">
+      {geo.more}
+    </text>
+  </svg>
+))}

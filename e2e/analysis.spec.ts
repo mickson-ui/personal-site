@@ -26,22 +26,24 @@ test('the analysis index lists the two published studies', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Data, then the question it answers',
   );
-  await expect(page.getByRole('heading', { level: 2, name: 'Studies [2]' })).toBeVisible();
+  await expect(page.getByText('Studies [2]')).toBeVisible();
   await expect(page.locator('.nav-desktop .nav-count').nth(1)).toHaveText(' [2]');
   await expect(page.locator('.nav-pill')).toContainText('Analysis [2]');
   await expect(
     page.getByRole('heading', { name: /Czech First League xG over\/under-performance/ }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: /Is home advantage shrinking/ })).toBeVisible();
-  await expect(page.getByText('+14.17')).toBeVisible();
-  await expect(page.getByText('Mladá Boleslav points above xPts')).toBeVisible();
-  await expect(page.getByText('−2.71 pts')).toBeVisible();
-  await expect(page.getByText('home win rate, post- vs pre-COVID')).toBeVisible();
-  await expect(page.locator('.study-feature-lead').getByText('matplotlib')).toBeVisible();
-  await expect(page.locator('.study-feature').nth(1).getByText('DuckDB')).toBeVisible();
+  await expect(page.getByText('+14.17').first()).toBeVisible();
+  await expect(page.getByText('~13th', { exact: true })).toBeVisible();
+  await expect(page.getByText('−2.71').first()).toBeVisible();
+  await expect(page.getByText('0.390').first()).toBeVisible();
+  await expect(page.getByText('Home win rate, 2016–19 vs 2021–26 (46.24% → 43.53%)')).toBeVisible();
+  await expect(page.locator('.analysis-card').first().getByText('matplotlib')).toBeVisible();
+  await expect(page.locator('.analysis-card').nth(1).getByText('DuckDB')).toBeVisible();
   await expect(page.getByText('Dec 2026').first()).toBeVisible();
-  await expect(page.locator('.study-feature').first().getByRole('link')).toHaveCount(1);
-  await expect(page.locator('.study-feature-lead .study-media')).toBeVisible();
+  await expect(page.locator('.analysis-card').first().getByRole('link')).toHaveCount(1);
+  await expect(page.locator('main img')).toHaveCount(0);
+  await expect(page.locator('.analysis-card svg[role="img"]')).toHaveCount(4);
   await expect(page.getByText('EXAMPLE DATA')).toHaveCount(0);
   await expect(page.getByText('SAMPLE DATA')).toHaveCount(0);
   for (const title of hiddenTitles) {
@@ -55,10 +57,13 @@ test('the analysis index lists the two published studies', async ({ page }) => {
 
 test('the xG study comes first and opens its case study', async ({ page }) => {
   await page.goto('/analysis');
-  const cards = page.locator('.study-feature h3');
+  const cards = page.locator('.analysis-card h2');
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText('Czech First League');
-  await page.locator('.study-feature-lead .study-feature-link').click();
+  const chart = page.locator('.analysis-card').first().locator('svg.analysis-svg-desktop');
+  const box = await chart.boundingBox();
+  if (!box) throw new Error('Missing desktop chart');
+  await page.mouse.click(box.x + box.width / 2, box.y + 80);
   await expect(page).toHaveURL(/\/analysis\/czech-league-xg$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Czech First League');
   await expect(page.getByText('16.83 expected points')).toBeVisible();

@@ -3,6 +3,7 @@
 @import '@fontsource/newsreader/latin-500.css';
 @import '@fontsource/ibm-plex-sans/latin-400.css';
 @import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
 @import '@fontsource/ibm-plex-sans/latin-700.css';
 @import 'tailwindcss';
 
@@ -13,10 +14,19 @@
 */
 :root {
   --paper: #f8f6f2;
+  --paper-100: #efebe4;
+  --paper-200: #e4e0d8;
   --ink: #1a1915;
-  --muted: #6e6a63;
+  --ink-700: #3f3c38;
+  --ink-500: #6e6a63;
+  --ink-300: #a8a49c;
+  --muted: var(--ink-500);
   --rust: #9a3b24;
-  --line: #e4e0d8;
+  --rust-50: #f6ebe7;
+  --line: var(--paper-200);
+  --green-600: #3e6b4f;
+  --data-positive: var(--green-600);
+  --data-negative: var(--rust);
   --font-newsreader: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --font-plex: 'IBM Plex Sans', 'Segoe UI', sans-serif;
   --page: 70rem;
@@ -25,10 +35,19 @@
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-paper-100: var(--paper-100);
+  --color-paper-200: var(--paper-200);
   --color-ink: var(--ink);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-ink-300: var(--ink-300);
   --color-muted: var(--muted);
   --color-rust: var(--rust);
+  --color-rust-50: var(--rust-50);
   --color-line: var(--line);
+  --color-green-600: var(--green-600);
+  --color-data-positive: var(--data-positive);
+  --color-data-negative: var(--data-negative);
   --font-serif: var(--font-newsreader);
   --font-sans: var(--font-plex);
 }

@@ -1,15 +1,63 @@
 ---
-import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import AnalysisCard from '../../components/analysis/AnalysisCard.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { visibleAnalysis } from '../../lib/analysis';
-import { projectImage } from '../../lib/assets';
+import { analysisEmptyCopy } from '../../data/analysis-charts';
 import { analysisJsonLd } from '../../lib/seo';
 
-const studies = visibleAnalysis(await getCollection('analysis'));
+// TODO(copy-pending): the intro under the heading is the current page text.
+// The review drafts are not approved and are not rendered.
 const description =
   'Two finished football studies from named sources. Czech First League chances against results in 2026/27, and home advantage in Europe’s top five leagues from 2016/17 to 2026/27.';
+
+const studies = visibleAnalysis(await getCollection('analysis'));
+
+const cards = [
+  {
+    id: 'czech-league-xg',
+    study: 'Study 01',
+    meta: 'Dec 2026 · Source: xgEdge',
+    title: 'Czech First League xG over/under-performance, 2026/27',
+    statA: '+14.17',
+    statACaption: 'Mladá Boleslav: points above xPts (31 vs 16.83)',
+    statATone: 'positive' as const,
+    statB: '~13th',
+    statBCaption: 'Where their xPts would rank them. Actual: 3rd',
+    finding:
+      'Plzeň are the opposite: 6th on 24 points but 2nd on xPts (29.52). Slavia Praha top both tables and still beat their xG by 3.91.',
+    tags: 'Python · pandas · matplotlib',
+    chart: 'points' as const,
+    chartTitle: 'Points minus expected points (xPts), 2026/27',
+    chartNote: 'Bars to the right: more points than their chances were worth. To the left: fewer.',
+    source: 'Source: xgEdge · 16 matches per team, to 4 Dec 2026',
+  },
+  {
+    id: 'home-advantage',
+    study: 'Study 02',
+    meta: 'Dec 2026 · Source: football-data.co.uk',
+    title: "Is home advantage shrinking? Europe's top 5 leagues, 2016/17 to 2026/27",
+    statA: '−2.71 pp',
+    statACaption: 'Home win rate, 2016–19 vs 2021–26 (46.24% → 43.53%)',
+    statATone: 'negative' as const,
+    statB: '0.390',
+    statBCaption: 'Home minus away points per game, 2026/27 to date (avg 0.392)',
+    finding:
+      'Home advantage stepped down after COVID, but 2026/27 looks like a normal recent season.',
+    tags: 'SQL · DuckDB · Python',
+    chart: 'line' as const,
+    chartTitle: 'Home minus away points per game, top-5 leagues pooled',
+    chartNote: 'Shaded: 2020/21, played in empty stadiums. Hollow point: season still in progress.',
+    source: 'Source: football-data.co.uk · 18,545 matches, 2026/27 to 3 Dec',
+  },
+];
+
+const visibleCards = studies.map((entry) => {
+  const card = cards.find((item) => item.id === entry.id);
+  if (!card) throw new Error(`No analysis card for ${entry.id}`);
+  return card;
+});
 ---
 
 <Base
@@ -17,82 +65,55 @@ const description =
   description={description}
   jsonLd={analysisJsonLd(
     { description },
-    studies.map((entry) => ({
-      id: entry.id,
-      title: entry.data.title,
-      description: entry.data.summary,
+    visibleCards.map((card) => ({
+      id: card.id,
+      title: card.title,
+      description: card.finding,
     })),
     Astro.site,
   )}
 >
-  <div class="shell pb-8 pt-10 md:pt-16">
+  <div class="shell analysis-page pb-8 pt-10 md:pt-16">
     <SectionLabel index="03 / 05" label="— Analysis" />
-    <h1 class="mt-6 max-w-[16ch] font-serif text-[clamp(2.5rem,1.15rem+4vw,4.25rem)] leading-[1.02]">
-      Data, then the question it answers
-    </h1>
-    <p class="mt-5 max-w-2xl text-lg leading-relaxed">{description}</p>
-    <h2 class="study-count">Studies [{studies.length}]</h2>
-    <ul class="study-board">
-      {studies.map((entry, index) => {
-        const hero = entry.data.figures.find((figure) => figure.hero) ?? entry.data.figures[0];
-        const image = hero ? projectImage(hero.src) : null;
-        const lead = index === 0;
-        return (
-          <li class:list={['study-feature', { 'study-feature-lead': lead }]}>
-            <a class="study-feature-link" href={`/analysis/${entry.id}`}>
-              {image && (
-                <span class="study-media">
-                  <Picture
-                    src={image}
-                    formats={['avif', 'webp']}
-                    widths={lead ? [640, 960, 1280] : [480, 720]}
-                    sizes={
-                      lead
-                        ? '(min-width: 900px) 42vw, calc(100vw - 2.5rem)'
-                        : '(min-width: 900px) 26vw, calc(100vw - 2.5rem)'
-                    }
-                    alt=""
-                    quality={82}
-                    loading={lead ? 'eager' : 'lazy'}
-                    fetchpriority={lead ? 'high' : 'low'}
-                    decoding="async"
-                  />
-                </span>
-              )}
-              <span class="study-body">
-                {entry.data.stat && (
-                  <span class="study-stat">
-                    <span class="study-stat-value">{entry.data.stat}</span>
-                    <span class="study-stat-label">{entry.data.statLabel}</span>
-                  </span>
-                )}
-                <h3>{entry.data.title}</h3>
-                <p class="study-dek">{entry.data.summary}</p>
-                <span class="study-foot">
-                  <span class="study-chips">
-                    {entry.data.tags.map((tag) => (
-                      <span class="study-chip">{tag}</span>
-                    ))}
-                  </span>
-                  <span class="study-foot-end">
-                    {entry.data.datePublished ? (
-                      <time datetime={entry.data.datePublished}>{entry.data.dateLabel}</time>
-                    ) : (
-                      <span>{entry.data.dateLabel}</span>
-                    )}
-                    <span class="study-read">
-                      Read the study
-                      <span class="arrow" aria-hidden="true">
-                        →
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    <h1 class="analysis-title">Data, then the question it answers</h1>
+    <p class="analysis-intro">{description}</p>
+    <p class="analysis-count">Studies [{visibleCards.length}]</p>
+    <div class="analysis-rule"></div>
+    {visibleCards.length === 0 ? (
+      <div class="analysis-empty">
+        {/* TODO(copy-pending): heading and line below are placeholders, not the review drafts. */}
+        <h2>{analysisEmptyCopy.heading}</h2>
+        <p>{analysisEmptyCopy.line}</p>
+        <a class="analysis-read" href="/work">
+          <span>See my work</span>
+          <span class="analysis-arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    ) : (
+      <div class="analysis-list">
+        {visibleCards.map((card) => (
+          <AnalysisCard
+            href={`/analysis/${card.id}`}
+            uid={card.id}
+            study={card.study}
+            meta={card.meta}
+            title={card.title}
+            statA={card.statA}
+            statACaption={card.statACaption}
+            statATone={card.statATone}
+            statB={card.statB}
+            statBCaption={card.statBCaption}
+            finding={card.finding}
+            tags={card.tags}
+            chart={card.chart}
+            chartTitle={card.chartTitle}
+            chartNote={card.chartNote}
+            source={card.source}
+          />
+        ))}
+      </div>
+    )}
   </div>
 </Base>
