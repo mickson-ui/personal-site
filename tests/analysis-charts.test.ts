@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   analysisEmptyCopy,
+  analysisIntro,
+  analysisMetaDescription,
   drawPoints,
   formatSigned,
   homeMinusAway,
@@ -10,7 +12,6 @@ import {
   pointsPhone,
   preCovidGap,
   tenSeasonAverage,
-  unapprovedAnalysisCopy,
 } from '../src/data/analysis-charts';
 
 describe('analysis chart data', () => {
@@ -69,16 +70,24 @@ describe('analysis chart data', () => {
     expect(preCovidGap).toBe(0.508);
   });
 
-  it('does not ship the unapproved intro or empty-state drafts', () => {
+  it('uses the approved analysis copy, with a short meta description', () => {
     const page = readFileSync(
       new URL('../src/pages/analysis/index.astro', import.meta.url),
       'utf8',
     );
-    expect(page).toContain('TODO(copy-pending)');
-    for (const draft of unapprovedAnalysisCopy) {
-      expect(page).not.toContain(draft);
-      expect(analysisEmptyCopy.heading).not.toBe(draft);
-      expect(analysisEmptyCopy.line).not.toBe(draft);
-    }
+    expect(page).not.toContain('TODO(copy-pending)');
+    expect(analysisIntro).toBe(
+      'Two football studies, each built on a named, published data source. One asks which Czech First League teams have earned more or fewer points than their chances were worth in 2026/27. The other asks whether home advantage in Europe\u2019s top five leagues is shrinking this season compared with the last ten.',
+    );
+    expect(analysisIntro).toContain('\u2019');
+    expect(analysisIntro).not.toContain("'");
+    expect(analysisMetaDescription.length).toBeLessThan(160);
+    expect(analysisIntro.startsWith(analysisMetaDescription)).toBe(true);
+    expect(analysisEmptyCopy).toEqual({
+      heading: 'No published studies yet.',
+      line: 'When a study is ready to share, with a named source, it will appear here.',
+    });
+    expect(page).toContain('analysisIntro');
+    expect(page).toContain('analysisMetaDescription');
   });
 });

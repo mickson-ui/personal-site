@@ -26,6 +26,11 @@ test('the analysis index lists the two published studies', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Data, then the question it answers',
   );
+  await expect(page.locator('.analysis-intro')).toHaveText(
+    'Two football studies, each built on a named, published data source. One asks which Czech First League teams have earned more or fewer points than their chances were worth in 2026/27. The other asks whether home advantage in Europe’s top five leagues is shrinking this season compared with the last ten.',
+  );
+  const meta = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(meta?.length ?? 999).toBeLessThan(160);
   await expect(page.getByText('Studies [2]')).toBeVisible();
   await expect(page.locator('.nav-desktop .nav-count').nth(1)).toHaveText(' [2]');
   await expect(page.locator('.nav-pill')).toContainText('Analysis [2]');

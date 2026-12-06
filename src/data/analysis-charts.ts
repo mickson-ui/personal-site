@@ -232,15 +232,14 @@ export const pointsChartDesc =
 export const lineChartDesc =
   "Line chart of home minus away points per game in Europe's top 5 leagues, 2016/17 to 2026/27. The gap fell to 0.156 in 2020/21, when stadiums were empty, about a third of the pre-COVID 0.508. It has since returned to around the 10-season average of 0.392. 2026/27 to date is 0.390.";
 
-/** TODO(copy-pending): empty-state heading and line are not approved. Do not use the review drafts. */
-export const analysisEmptyCopy = {
-  heading: 'Published studies will be listed here.',
-  line: 'This line is a placeholder until the empty-state copy is approved.',
-};
+export const analysisIntro =
+  'Two football studies, each built on a named, published data source. One asks which Czech First League teams have earned more or fewer points than their chances were worth in 2026/27. The other asks whether home advantage in Europe\u2019s top five leagues is shrinking this season compared with the last ten.';
 
-export const unapprovedAnalysisCopy = [
-  'No published studies yet.',
-  'When a study is ready to show, with a named source, it will be here.',
-  'Two football studies, each from a named, published source.',
-  'These two studies start from published football data, not sample charts.',
-] as const;
+/** First sentence of the intro. The full paragraph is longer than a meta description. */
+export const analysisMetaDescription =
+  'Two football studies, each built on a named, published data source.';
+
+export const analysisEmptyCopy = {
+  heading: 'No published studies yet.',
+  line: 'When a study is ready to share, with a named source, it will appear here.',
+};

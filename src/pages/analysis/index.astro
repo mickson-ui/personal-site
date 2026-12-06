@@ -4,13 +4,14 @@ import AnalysisCard from '../../components/analysis/AnalysisCard.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { visibleAnalysis } from '../../lib/analysis';
-import { analysisEmptyCopy } from '../../data/analysis-charts';
+import {
+  analysisEmptyCopy,
+  analysisIntro,
+  analysisMetaDescription,
+} from '../../data/analysis-charts';
 import { analysisJsonLd } from '../../lib/seo';
 
-// TODO(copy-pending): the intro under the heading is the current page text.
-// The review drafts are not approved and are not rendered.
-const description =
-  'Two finished football studies from named sources. Czech First League chances against results in 2026/27, and home advantage in Europe’s top five leagues from 2016/17 to 2026/27.';
+const description = analysisMetaDescription;
 
 const studies = visibleAnalysis(await getCollection('analysis'));
 
@@ -76,12 +77,11 @@ const visibleCards = studies.map((entry) => {
   <div class="shell analysis-page pb-8 pt-10 md:pt-16">
     <SectionLabel index="03 / 05" label="— Analysis" />
     <h1 class="analysis-title">Data, then the question it answers</h1>
-    <p class="analysis-intro">{description}</p>
+    <p class="analysis-intro">{analysisIntro}</p>
     <p class="analysis-count">Studies [{visibleCards.length}]</p>
     <div class="analysis-rule"></div>
     {visibleCards.length === 0 ? (
       <div class="analysis-empty">
-        {/* TODO(copy-pending): heading and line below are placeholders, not the review drafts. */}
         <h2>{analysisEmptyCopy.heading}</h2>
         <p>{analysisEmptyCopy.line}</p>
         <a class="analysis-read" href="/work">
