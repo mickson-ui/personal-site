@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 
 const projects = readdirSync('src/content/projects')
   .filter((name) => name.endsWith('.md'))
+  .filter(
+    (name) => !/^draft:\s*true\s*$/m.test(readFileSync(`src/content/projects/${name}`, 'utf8')),
+  )
   .map((name) => `/work/${name.replace(/\.md$/, '')}`)
   .sort();
 
@@ -71,7 +74,7 @@ test('a case study publishes an article', async ({ page }) => {
     (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
   );
   expect(data['@type']).toBe('Article');
-  expect(data.headline).toBe('boscofam-pos');
+  expect(data.headline).toBe('BoscoFam POS');
   expect(data.url).toBe('https://miksik.vercel.app/work/boscofam-pos');
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
 });
@@ -126,6 +129,10 @@ test('robots.txt points at the sitemap', async ({ page }) => {
     expect(child).toContain(`<loc>https://miksik.vercel.app${path}</loc>`);
   }
   for (const path of [
+    '/work/oonpay',
+    '/work/youth-engagement-center',
+    '/work/library-kpi-dashboards',
+    '/work/readtoskill',
     '/analysis/shots-and-passes',
     '/analysis/shop-sales',
     '/analysis/open-match-notebooks',

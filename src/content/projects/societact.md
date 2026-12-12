@@ -18,8 +18,8 @@ facts:
     value: '2022'
   - label: Role
     value: Freelance UX/UI designer
-screensLabel: Real product
-screensNote: These are the screens from the file. The interface in these screens is labelled SocietyActs.
+screensLabel: Design screens
+screensNote: Design mockups with sample content. The original interface uses the name SocietyActs.
 screens:
   - src: society-act/home.png
     alt: Phone home feed labelled SocietyActs, with posts and a bottom navigation bar.
@@ -37,7 +37,3 @@ screens:
 SocietAct is a mobile platform. I worked on it as a freelance UX/UI designer in 2022.
 
 The frames on this page are the home feed, a post, and the network view from the design file.
-
-## Outcome
-
-[Placeholder] A measured outcome is not on this page.

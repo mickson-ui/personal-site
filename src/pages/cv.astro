@@ -3,12 +3,13 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { formatSpan } from '../lib/cv';
 import { site } from '../lib/site';
+import { visibleProjects } from '../lib/work';
 
 const entries = (await getCollection('cv')).sort((a, b) => a.data.order - b.data.order);
 const experience = entries.filter((entry) => entry.data.kind === 'experience');
 const education = entries.filter((entry) => entry.data.kind === 'education');
 const skills = entries.filter((entry) => entry.data.kind === 'skill');
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = visibleProjects(await getCollection('projects'));
 
 const description =
   'CV of Ing. Mickson Bonsu Bossman, UX/UI designer and frontend developer moving into junior data analysis.';

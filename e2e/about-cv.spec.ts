@@ -25,7 +25,7 @@ test('about introduces Mickson in the first person', async ({ page }) => {
     'A designer who codes, and who works with data',
   );
   await expect(page.getByText('Ing. Mickson Bonsu Bossman').first()).toBeVisible();
-  await expect(page.getByText('Portrait · to come')).toBeVisible();
+  await expect(page.getByText('Portrait · to come')).toHaveCount(0);
   await expect(page.getByText('Ghana Library Authority').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Read the CV' })).toHaveAttribute('href', '/cv');
   const text = await page.locator('main').innerText();
@@ -49,9 +49,9 @@ test('the CV lists experience, education, and a case study link', async ({ page 
   await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible();
   await expect(page.getByText('Pentecost University')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Print / Save as PDF' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'ReadToSkill' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'BoscoFam POS' })).toHaveAttribute(
     'href',
-    'https://miksik.vercel.app/work/readtoskill',
+    'https://miksik.vercel.app/work/boscofam-pos',
   );
   const text = await page.locator('main').innerText();
   expect(text).not.toMatch(/\b(he|she|they|him|her|his|them|their)\b/i);

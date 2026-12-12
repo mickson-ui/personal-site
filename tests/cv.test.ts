@@ -57,16 +57,7 @@ describe('CV entries', () => {
       'Pentecost University',
       'Tomas Bata University in Zlín',
     ]);
-    expect(skills).toEqual([
-      'SQL',
-      'DuckDB',
-      'Python',
-      'pandas',
-      'Data visualisation',
-      'Figma',
-      'Angular',
-      'TypeScript',
-    ]);
+    expect(skills).toEqual(['SQL', 'DuckDB', 'Python', 'pandas', 'Data visualisation', 'Figma']);
   });
 
   it('stays in the first person and leaves out a phone number', () => {
@@ -77,8 +68,7 @@ describe('CV entries', () => {
     const text = [...pages, cvText].join('\n');
     expect(text).not.toMatch(pronoun);
     expect(text).not.toMatch(phone);
-    expect(pages[0]).toContain('TODO(mickson)');
-    expect(pages[0]).toContain('Portrait · to come');
+    expect(pages[0]).not.toContain('Portrait · to come');
   });
 });
 

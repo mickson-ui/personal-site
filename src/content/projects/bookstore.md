@@ -12,7 +12,7 @@ disciplines:
 tags:
   - UX/UI
   - Frontend
-featured: false
+featured: true
 order: 5
 cover: image
 image: bookstore/item-hero.png
@@ -42,8 +42,4 @@ Ghana Library Authority needed an e-commerce store for academic supplies.
 
 ## What I did
 
-I designed and developed the store, mobile-first, with a careful onboarding path. This was part of my UX/UI work at Ghana Library Authority from 2020 to 2025.
-
-## Outcome
-
-[Placeholder] An outcome will be added only with a figure I can stand behind.
+I designed and developed the store, mobile-first, with a careful onboarding path. These screens show where a buyer checks the book details, price, and purchase options before adding it to the cart. The Figma project also covers the distributor and courier workflows.

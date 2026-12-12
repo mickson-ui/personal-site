@@ -22,6 +22,13 @@ export function sortByOrder<T extends { data: Pick<ProjectData, 'order'> }>(
   return [...items].sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Drafts stay in source, off the public site. */
+export function visibleProjects<T extends { data: Pick<ProjectData, 'draft' | 'order'> }>(
+  items: readonly T[],
+): T[] {
+  return sortByOrder(items.filter((item) => !item.data.draft));
+}
+
 export function adjacentByOrder<T extends { id: string; data: Pick<ProjectData, 'order'> }>(
   items: readonly T[],
   id: string,

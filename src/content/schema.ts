@@ -30,6 +30,7 @@ export const projectSchema = z
     disciplines: z.array(z.enum(disciplines)).default([]),
     tags: z.array(z.string().min(1)).default([]),
     featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
     order: z.number().int().nonnegative(),
     cover: z.enum(['monogram', 'image']),
     monogram: z.string().min(1).optional(),
@@ -42,6 +43,17 @@ export const projectSchema = z
     screens: z.array(screenSchema).default([]),
   })
   .superRefine((value, ctx) => {
+    if (!value.draft) {
+      value.screens.forEach((screen, index) => {
+        if (!screen.src) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'A public project screen needs an image',
+            path: ['screens', index, 'src'],
+          });
+        }
+      });
+    }
     if (value.cover === 'monogram' && !value.monogram) {
       ctx.addIssue({
         code: 'custom',

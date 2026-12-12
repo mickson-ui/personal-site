@@ -4,6 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const projects = readdirSync('src/content/projects')
   .filter((name) => name.endsWith('.md'))
+  .filter(
+    (name) => !/^draft:\s*true\s*$/m.test(readFileSync(`src/content/projects/${name}`, 'utf8')),
+  )
   .map((name) => `/work/${name.replace(/\.md$/, '')}`)
   .sort();
 

@@ -3,9 +3,10 @@ import { getCollection } from 'astro:content';
 import { visibleAnalysis } from '../lib/analysis';
 import { primaryNav, navLabel } from '../lib/nav';
 import { site } from '../lib/site';
+import { visibleProjects } from '../lib/work';
 
 const items = primaryNav(
-  (await getCollection('projects')).length,
+  visibleProjects(await getCollection('projects')).length,
   visibleAnalysis(await getCollection('analysis')).length,
 );
 
@@ -22,10 +23,6 @@ function current(href: string): 'page' | 'true' | undefined {
   if (target !== '/' && path.startsWith(`${target}/`)) return 'true';
   return undefined;
 }
-
-function letters(value: string) {
-  return [...value].map((character, index) => ({ character, index }));
-}
 ---
 
 <header class="site-header">
@@ -39,16 +36,8 @@ function letters(value: string) {
           <li>
             <a href={item.href} aria-current={current(item.href)}>
               <span class="roll">
-                <span class="roll-face">
-                  {letters(item.label).map((letter) => (
-                    <span style={`--i:${letter.index}`}>{letter.character}</span>
-                  ))}
-                </span>
-                <span class="roll-face roll-rust" aria-hidden="true">
-                  {letters(item.label).map((letter) => (
-                    <span style={`--i:${letter.index}`}>{letter.character}</span>
-                  ))}
-                </span>
+                <span class="roll-face">{item.label}</span>
+                <span class="roll-face roll-rust" data-label={item.label} aria-hidden="true"></span>
               </span>
               {item.count != null && <span class="nav-count"> [{item.count}]</span>}
             </a>

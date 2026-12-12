@@ -2,23 +2,18 @@
 import { Picture } from 'astro:assets';
 import type { ProjectData } from '../content/schema';
 import { projectImage } from '../lib/assets';
-import Monogram from './Monogram.astro';
 
 interface Props {
   screens: ProjectData['screens'];
   label?: string;
   note?: string;
-  monogram: string;
 }
 
-const { screens, label, note, monogram } = Astro.props;
-const frames = screens.map((screen) => {
-  const image = screen.src ? projectImage(screen.src) : null;
-  return { ...screen, image };
-});
-const phones =
-  frames.length > 0 &&
-  frames.every((frame) => frame.image && frame.image.height > frame.image.width);
+const { screens, label, note } = Astro.props;
+const frames = screens.flatMap((screen) =>
+  screen.src ? [{ ...screen, image: projectImage(screen.src) }] : [],
+);
+const phones = frames.length > 0 && frames.every((frame) => frame.image.height > frame.image.width);
 ---
 
 {frames.length > 0 && (
@@ -33,26 +28,19 @@ const phones =
       {frames.map((frame) => (
         <li>
           <figure class="screen-figure">
-            {frame.image ? (
-              <Picture
-                src={frame.image}
-                formats={['avif', 'webp']}
-                widths={phones ? [375, 750] : [640, 960, 1280]}
-                sizes={
-                  phones
-                    ? '(min-width: 900px) 280px, 70vw'
-                    : '(min-width: 900px) 540px, calc(100vw - 2.5rem)'
-                }
-                alt={frame.alt}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div class="placeholder-frame">
-                <p class="eyebrow">Placeholder</p>
-                <Monogram label={monogram} />
-              </div>
-            )}
+            <Picture
+              src={frame.image}
+              formats={['avif', 'webp']}
+              widths={phones ? [375, 750] : [640, 960, 1280]}
+              sizes={
+                phones
+                  ? '(min-width: 900px) 280px, 70vw'
+                  : '(min-width: 900px) 540px, calc(100vw - 2.5rem)'
+              }
+              alt={frame.alt}
+              loading="lazy"
+              decoding="async"
+            />
             <figcaption>{frame.caption}</figcaption>
           </figure>
         </li>

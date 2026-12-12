@@ -1,7 +1,8 @@
 import type { ImageMetadata } from 'astro';
 
+// A hidden page is not enough: eager imports also publish original image files.
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/**/*.{png,jpg,jpeg,webp}',
+  ['/src/assets/**/*.{png,jpg,jpeg,webp}', '!/src/assets/oonpay/**'],
   {
     eager: true,
   },
