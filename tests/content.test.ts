@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { analysisSchema, projectSchema } from '../src/content/schema';
 import { joinTags } from '../src/lib/format';
 import { site } from '../src/lib/site';
+import { visibleProjects } from '../src/lib/work';
 
 const root = process.cwd();
 
@@ -42,16 +43,30 @@ describe('project schema', () => {
   });
 
   it('keeps the home selection in design order', () => {
-    const featured = projects
+    const featured = visibleProjects(projects)
       .map((entry) => entry.data)
       .filter((project) => project.featured)
       .sort((a, b) => a.order - b.order);
     expect(featured.map((project) => project.title)).toEqual([
-      'boscofam-pos',
-      'ReadToSkill',
-      'UNICEF Youth Engagement Center',
-      'Library KPI dashboards',
+      'BoscoFam POS',
+      'Ghana Library e-commerce bookstore',
+      'MOOCs Learning Platform',
     ]);
+  });
+
+  it('keeps held projects out of the public collection', () => {
+    expect(visibleProjects(projects).map((project) => project.name)).toEqual([
+      'boscofam-pos.md',
+      'bookstore.md',
+      'moocs.md',
+      'societact.md',
+    ]);
+    for (const project of visibleProjects(projects)) {
+      const file = path.join(root, 'src/content/projects', project.name);
+      const content = matter(readFileSync(file, 'utf8')).content;
+      expect(content).not.toContain('[Placeholder]');
+      expect(project.data.screens.every((screen) => screen.src)).toBe(true);
+    }
   });
 
   it('rejects a monogram cover with no letters', () => {

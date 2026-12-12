@@ -22,25 +22,23 @@ test('the work index filters without JavaScript and stays accessible', async ({ 
   const errors = trackErrors(page);
   await page.goto('/work');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Selected and archived work');
-  await expect(page.getByRole('link', { name: 'boscofam-pos' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'OonPay' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'BoscoFam POS' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'MOOCs Learning Platform' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Design' }).check();
-  await expect(page.getByRole('link', { name: 'ReadToSkill' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'boscofam-pos' })).toBeHidden();
-  await expect(page.getByRole('link', { name: 'OonPay' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'BoscoFam POS' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'MOOCs Learning Platform' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'SocietAct' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Library KPI dashboards' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Build' }).check();
-  await expect(page.getByRole('link', { name: 'boscofam-pos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'BoscoFam POS' })).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Ghana Library e-commerce bookstore' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'ReadToSkill' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'MOOCs Learning Platform' })).toBeHidden();
 
   await page.getByRole('radio', { name: 'All' }).check();
-  await expect(page.getByRole('link', { name: 'OonPay' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'MOOCs Learning Platform' })).toBeVisible();
 
   await expectAccessible(page);
   expect(errors).toEqual([]);
@@ -49,19 +47,16 @@ test('the work index filters without JavaScript and stays accessible', async ({ 
 test('the boscofam-pos case study renders and links to the next project', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/work/boscofam-pos');
-  await expect(page.getByRole('heading', { level: 1, name: 'boscofam-pos' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'BoscoFam POS' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Challenge' })).toBeVisible();
   await expect(page.getByRole('img', { name: /sale screen/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Next/ })).toHaveAttribute(
-    'href',
-    '/work/readtoskill',
-  );
+  await expect(page.getByRole('link', { name: /Next/ })).toHaveAttribute('href', '/work/bookstore');
   await expectAccessible(page);
   expect(errors).toEqual([]);
 });
 
 test('a home project title opens its case study', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'boscofam-pos' }).click();
+  await page.getByRole('link', { name: 'BoscoFam POS' }).click();
   await expect(page).toHaveURL('/work/boscofam-pos');
 });

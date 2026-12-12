@@ -13,6 +13,7 @@ tags:
   - UX/UI
   - UNICEF
 featured: true
+draft: true
 order: 3
 cover: monogram
 monogram: YEC

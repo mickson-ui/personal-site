@@ -5,11 +5,11 @@ import Monogram from '../../components/Monogram.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import Base from '../../layouts/Base.astro';
 import { projectImage } from '../../lib/assets';
-import { sortByOrder, workFilters } from '../../lib/work';
+import { visibleProjects, workFilters } from '../../lib/work';
 
-const projects = sortByOrder(await getCollection('projects'));
+const projects = visibleProjects(await getCollection('projects'));
 const description =
-  'Only work that exists. Design case studies from Ghana Library Authority, two platforms from the CV, and the products being built. Nothing here is a future concept.';
+  'Selected design and build projects, from library services to a shop till. Case studies distinguish design work from what was built and tested.';
 
 const counts = {
   all: projects.length,
@@ -43,19 +43,21 @@ function kind(disciplines: readonly string[]): string {
     <div class="work-tools">
       <fieldset class="chips">
         <legend class="sr-only">Filter projects</legend>
-        {workFilters.map((filter) => (
-          <label class="chip">
-            <input
-              type="radio"
-              name="discipline"
-              id={`filter-${filter.id}`}
-              checked={filter.id === 'all'}
-            />
-            <span>
-              {filter.label} {counts[filter.id]}
-            </span>
-          </label>
-        ))}
+        {workFilters
+          .filter((filter) => filter.id === 'all' || counts[filter.id] > 0)
+          .map((filter) => (
+            <label class="chip">
+              <input
+                type="radio"
+                name="discipline"
+                id={`filter-${filter.id}`}
+                checked={filter.id === 'all'}
+              />
+              <span>
+                {filter.label} {counts[filter.id]}
+              </span>
+            </label>
+          ))}
       </fieldset>
       <fieldset class="view-toggle">
         <legend class="sr-only">View</legend>

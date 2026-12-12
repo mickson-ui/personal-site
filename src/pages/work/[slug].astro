@@ -8,22 +8,22 @@ import Base from '../../layouts/Base.astro';
 import { projectImage } from '../../lib/assets';
 import { caseNarrative, splitCase } from '../../lib/case';
 import { articleJsonLd } from '../../lib/seo';
-import { adjacentByOrder, caseEyebrow, sortByOrder } from '../../lib/work';
+import { adjacentByOrder, caseEyebrow, visibleProjects } from '../../lib/work';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
+  const projects = visibleProjects(await getCollection('projects'));
   return projects.map((project) => ({ params: { slug: project.id } }));
 }
 
 const { slug } = Astro.params;
-const projects = sortByOrder(await getCollection('projects'));
+const projects = visibleProjects(await getCollection('projects'));
 const project = projects.find((item) => item.id === slug);
 if (!project || !slug) {
   throw new Error(`Missing case study for ${slug ?? 'unknown slug'}`);
 }
 
 const { next } = adjacentByOrder(projects, project.id);
-const { title, lede, summary, facts, screens, screensLabel, screensNote, monogram } = project.data;
+const { title, lede, summary, facts, screens, screensLabel, screensNote } = project.data;
 const description = lede || summary;
 const narrative = caseNarrative(splitCase(project.body ?? ''));
 const chapters = [
@@ -48,7 +48,7 @@ const nextImage = next?.data.image ? projectImage(next.data.image) : null;
       <span aria-hidden="true"> / </span>
       <span>{title}</span>
     </p>
-    <h1 class="mt-4 max-w-[16ch] font-serif text-[clamp(2.6rem,1.2rem+4vw,4.5rem)] leading-[1.02]">
+    <h1 class="mt-4 case-title font-serif text-[clamp(2.6rem,1.2rem+4vw,4.5rem)] leading-[1.02]">
       {title}
     </h1>
     <p class="mt-4 max-w-2xl text-lg leading-relaxed">{lede}</p>
@@ -84,12 +84,7 @@ const nextImage = next?.data.image ? projectImage(next.data.image) : null;
           chapter.id === 'visuals' ? (
             <section id="visuals" aria-labelledby="visuals-title">
               <h2 id="visuals-title">Visuals</h2>
-              <CaseScreens
-                screens={screens}
-                label={screensLabel}
-                note={screensNote}
-                monogram={monogram ?? title}
-              />
+              <CaseScreens screens={screens} label={screensLabel} note={screensNote} />
             </section>
           ) : (
             <section id={chapter.id} aria-labelledby={`${chapter.id}-title`}>

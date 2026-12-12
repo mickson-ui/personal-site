@@ -9,6 +9,7 @@ role: Freelance UX/UI designer
 disciplines:
   - design
 featured: false
+draft: true
 order: 7
 cover: image
 image: oonpay/home.png

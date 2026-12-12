@@ -16,7 +16,6 @@ const skills = entries.filter((entry) => entry.data.kind === 'skill');
 ---
 
 <Base title="About" description={description} jsonLd={personJsonLd(Astro.site)}>
-  <!-- TODO(mickson): replace the monogram with a portrait photo. -->
   <section class="shell about-layout pb-8 pt-10 md:pt-16">
     <SectionLabel index="04 / 05" label="— About" />
     <div>
@@ -33,11 +32,11 @@ const skills = entries.filter((entry) => entry.data.kind === 'skill');
           From 2020 to 2025 I was a UX/UI designer at Ghana Library Authority. That was five years
           of designing and building digital products. The work included ReadToSkill, in partnership
           with Google; UNICEF’s Youth Engagement Center; dashboards for Overdrive and public library
-          KPIs; an e-commerce bookstore for academic supplies; and the Moocs Learning Platform with
+          KPIs; an e-commerce bookstore for academic supplies; and the MOOCs Learning Platform with
           the Ghana Youth Employment Agency.
         </p>
         <p>
-          I also build products of my own. boscofam-pos is a live till for a family shop. Data
+          I also build products of my own. BoscoFam POS is a live till for a family shop. Data
           analysis has its own page on this site.
         </p>
         <p>
@@ -46,8 +45,7 @@ const skills = entries.filter((entry) => entry.data.kind === 'skill');
           University, 2014–2018.
         </p>
         <p>
-          I work in Figma, Angular, and TypeScript, and I am learning SQL, DuckDB, Python, pandas,
-          and data visualisation.
+          I work in Figma and use SQL, DuckDB, Python, and pandas in my published data analyses.
         </p>
         <p>
           <a class="text-link" href="/cv">
@@ -60,12 +58,11 @@ const skills = entries.filter((entry) => entry.data.kind === 'skill');
         </p>
       </div>
     </div>
-    <figure class="portrait-slot">
+    <div class="portrait-slot" aria-hidden="true">
       <p class="initials" aria-hidden="true">
         {site.mark}
       </p>
-      <figcaption>Portrait · to come</figcaption>
-    </figure>
+    </div>
   </section>
 
   <section class="shell cv about-cv" id="cv">

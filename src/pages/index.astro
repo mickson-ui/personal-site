@@ -9,13 +9,11 @@ import { projectImage } from '../lib/assets';
 import { joinTags } from '../lib/format';
 import { personJsonLd } from '../lib/seo';
 import { site } from '../lib/site';
+import { visibleProjects } from '../lib/work';
 
-const homeIds = ['boscofam-pos', 'readtoskill', 'library-kpi-dashboards'];
-const all = await getCollection('projects');
+const all = visibleProjects(await getCollection('projects'));
 const studies = visibleAnalysis(await getCollection('analysis'));
-const featured = homeIds
-  .map((id) => all.find((project) => project.id === id))
-  .filter((project) => project != null);
+const featured = all.filter((project) => project.data.featured);
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -42,10 +40,7 @@ function kind(disciplines: readonly string[]): string {
         </span>
       </span>
       <span class="hero-line">
-        <span>and I turn data into something people</span>
-      </span>
-      <span class="hero-line">
-        <span>can actually use.</span>
+        <span>and I turn data into something people can actually use.</span>
       </span>
     </h1>
     <p class="hero-aside">— from library dashboards to a shop till.</p>
@@ -69,7 +64,7 @@ function kind(disciplines: readonly string[]): string {
   <section class="shell now-strip" aria-label="Now">
     <p>
       <span class="section-index">Now</span>
-      Building a live till for a family shop (boscofam-pos). Open to product design and frontend
+      Building BoscoFam POS, a live till for a family shop. Open to product design and frontend
       roles.
     </p>
   </section>
@@ -183,12 +178,11 @@ function kind(disciplines: readonly string[]): string {
           </a>
         </p>
       </div>
-      <figure class="home-portrait">
+      <div class="home-portrait" aria-hidden="true">
         <p class="initials" aria-hidden="true">
           {site.mark}
         </p>
-        <figcaption>Portrait · to come</figcaption>
-      </figure>
+      </div>
     </div>
   </section>
 

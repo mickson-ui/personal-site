@@ -15,6 +15,7 @@ tags:
   - Data
   - Ghana Library Authority
 featured: true
+draft: true
 order: 4
 cover: monogram
 monogram: KPI

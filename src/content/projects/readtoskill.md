@@ -15,6 +15,7 @@ tags:
   - Google
   - Ghana Library Authority
 featured: true
+draft: true
 order: 2
 cover: monogram
 monogram: RtS
